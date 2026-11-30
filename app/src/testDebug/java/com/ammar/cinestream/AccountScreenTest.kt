@@ -233,6 +233,25 @@ class AccountScreenTest {
     }
 
     @Test
+    fun `a new sign-in never shows what the previous account loaded`() {
+        open()
+        tap("Fight Club")
+        // The session dies elsewhere, which is not announced, and another account signs in.
+        sessions.session.value = SessionState.SignedOut
+
+        repository.next = Result.failure(AppError.NoConnection())
+        run {
+            sessions.session.value = SessionState.SignedIn(Account("8", "other"))
+            sessions.accountChanges.tryEmit(Unit)
+        }
+        run { navigation.popBackStack() }
+
+        compose.onNodeWithText("Fight Club").assertDoesNotExist()
+        compose.onNodeWithText("tester").assertDoesNotExist()
+        compose.onNodeWithText("No internet connection").assertIsDisplayed()
+    }
+
+    @Test
     fun `an error with nothing to show leads back`() {
         repository.next = Result.failure(AppError.NoConnection())
         open()

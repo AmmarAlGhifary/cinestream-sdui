@@ -75,7 +75,8 @@ class AccountViewModel @Inject constructor(
             _signedOut.value = true
         } else {
             _signedOut.value = false
-            reload()
+            // Possibly another account: nothing loaded before may stay, even if this load fails.
+            load()
         }
     }
 
