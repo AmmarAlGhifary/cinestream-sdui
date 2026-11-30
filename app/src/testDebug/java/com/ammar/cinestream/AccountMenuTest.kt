@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +18,7 @@ import com.ammar.sdui.domain.usecase.GetSduiScreenUseCase
 import com.ammar.sdui.presentation.LocalSduiBlueprint
 import com.ammar.sdui.presentation.registry.CineStreamBlueprint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +42,7 @@ class AccountMenuTest {
     )
     private val sessions = FakeSessions()
     private val signedIn = SessionState.SignedIn(Account("7", "tester"))
+    private var accountOpens = 0
 
     private fun open() {
         val viewModel = HomeViewModel(GetSduiScreenUseCase(repository), sessions)
@@ -50,6 +53,7 @@ class AccountMenuTest {
                     onNavigateToDetail = {},
                     onNavigateToList = {},
                     onNavigateToSearch = {},
+                    onNavigateToAccount = { accountOpens++ },
                     onSignIn = {}
                 )
             }
@@ -93,6 +97,24 @@ class AccountMenuTest {
 
         compose.onNodeWithText("Signed in as tester").assertIsDisplayed().assertHasNoClickAction()
         compose.onNodeWithText("Sign out").assertIsDisplayed()
+    }
+
+    @Test
+    fun `account sits above sign out and opens the account page`() {
+        sessions.session.value = signedIn
+        open()
+        compose.onNodeWithText("Account").assertDoesNotExist()
+        tapIcon()
+
+        val account = compose.onNodeWithText("Account").assertIsDisplayed()
+        val above = account.getUnclippedBoundsInRoot().top
+        assertTrue(above < compose.onNodeWithText("Sign out").getUnclippedBoundsInRoot().top)
+        account.performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, accountOpens)
+        assertEquals(0, sessions.signOuts)
+        compose.onNodeWithText("Sign out").assertDoesNotExist()
     }
 
     @Test

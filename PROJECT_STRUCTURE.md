@@ -60,6 +60,11 @@ Feature modules implementing specific screens driven by the SDUI engine under an
   - `ui`: Vertical list layouts for categories (Trending, Upcoming, Similar).
   - `viewmodel`: Handles pagination and query filters.
 
+* **`feature:account`**
+  - `state`: UI states for the signed-in user's page.
+  - `ui`: Profile and favorite lists, refreshed on every return. Held in memory only and dropped on sign-out.
+  - `viewmodel`: Fetches `account_screen` and follows sign-in and sign-out.
+
 * **`feature:search`**
   - `state`: UI states for the search flow.
   - `ui`: Real-time search query bar and vertical results.

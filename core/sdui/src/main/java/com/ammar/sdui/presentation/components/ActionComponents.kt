@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
@@ -21,8 +22,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.ammar.cinestream.core.sdui.R
 import com.ammar.sdui.domain.model.SduiButton
 import com.ammar.sdui.domain.model.SduiIconButton
 import com.ammar.sdui.domain.model.SduiSectionHeader
@@ -71,6 +74,7 @@ fun SduiIconButtonComponent(
     scope: SduiScope
 ) {
     val imageVector = when (model.iconName) {
+        "arrow_back" -> Icons.AutoMirrored.Filled.ArrowBack
         "search" -> Icons.Default.Search
         "favorite" -> Icons.Default.Favorite
         "favorite_border" -> Icons.Default.FavoriteBorder
@@ -83,7 +87,9 @@ fun SduiIconButtonComponent(
     ) {
         Icon(
             imageVector = imageVector,
-            contentDescription = model.iconName,
+            // Screen readers say the description, so the back button gets a word.
+            contentDescription = if (model.iconName == "arrow_back") stringResource(R.string.sdui_back)
+            else model.iconName,
             tint = MaterialTheme.colorScheme.onBackground
         )
     }

@@ -114,6 +114,7 @@ dependencies {
     implementation(project(":feature:detail"))
     implementation(project(":feature:listMovie"))
     implementation(project(":feature:search"))
+    implementation(project(":feature:account"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
