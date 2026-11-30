@@ -11,24 +11,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.ammar.cinestream.core.sdui.R
 import com.ammar.sdui.domain.model.SduiFeaturedHero
 import com.ammar.sdui.domain.model.SduiFeaturedHeroDetail
 import com.ammar.sdui.domain.model.SduiMovieCard
@@ -115,18 +122,18 @@ fun SduiMovieCardComponent(
     modifier: Modifier,
     scope: SduiScope
 ) {
+    // A card with nowhere to lead is not a button.
+    val clickable = model.action?.let { action -> Modifier.clickable { scope.dispatch(action) } } ?: Modifier
     Card(
         modifier = modifier
             .width(130.dp)
-            .clickable { model.action?.let(scope::dispatch) },
+            .then(clickable),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(0.3f))
     ) {
         Column {
-            AsyncImage(
-                model = model.posterUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+            Poster(
+                url = model.posterUrl,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp)
@@ -144,6 +151,33 @@ fun SduiMovieCardComponent(
                     scope.Render(model.title)
                 }
             }
+        }
+    }
+}
+
+/** The poster, or a placeholder when there is none. */
+@Composable
+private fun Poster(url: String?, modifier: Modifier) {
+    // An address ending in "null" was built from a missing poster path and cannot exist.
+    val address = url?.takeUnless { it.isBlank() || it.endsWith("null") }
+    if (address != null) {
+        AsyncImage(
+            model = address,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+        )
+    } else {
+        Box(
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = stringResource(R.string.sdui_no_poster),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(48.dp)
+            )
         }
     }
 }

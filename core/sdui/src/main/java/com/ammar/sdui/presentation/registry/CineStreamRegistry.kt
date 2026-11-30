@@ -12,6 +12,7 @@ import com.ammar.sdui.domain.model.SduiIconButton
 import com.ammar.sdui.domain.model.SduiListItem
 import com.ammar.sdui.domain.model.SduiMovieCard
 import com.ammar.sdui.domain.model.SduiMovieCarousel
+import com.ammar.sdui.domain.model.SduiProfileHeader
 import com.ammar.sdui.domain.model.SduiScaffold
 import com.ammar.sdui.domain.model.SduiSectionHeader
 import com.ammar.sdui.domain.model.SduiSectionHeaderDetail
@@ -29,6 +30,7 @@ import com.ammar.sdui.presentation.components.SduiIconButtonComponent
 import com.ammar.sdui.presentation.components.SduiListItemComponent
 import com.ammar.sdui.presentation.components.SduiMovieCardComponent
 import com.ammar.sdui.presentation.components.SduiMovieCarouselComponent
+import com.ammar.sdui.presentation.components.SduiProfileHeaderComponent
 import com.ammar.sdui.presentation.components.SduiScaffoldComponent
 import com.ammar.sdui.presentation.components.SduiSectionHeaderComponent
 import com.ammar.sdui.presentation.components.SduiSectionHeaderDetailComponent
@@ -63,6 +65,9 @@ val CineStreamRegistry = sduiRegistry {
     component("movie_carousel", SduiMovieCarousel::class, SduiMovieCarousel.serializer()) { c, mod, scope -> SduiMovieCarouselComponent(c, mod, scope) }
     component("movie_card", SduiMovieCard::class, SduiMovieCard.serializer()) { c, mod, scope -> SduiMovieCardComponent(c, mod, scope) }
     component("movie_list_item", SduiListItem::class, SduiListItem.serializer()) { c, mod, scope -> SduiListItemComponent(c, mod, scope) }
+
+    // Account
+    component("profile_header", SduiProfileHeader::class, SduiProfileHeader.serializer()) { c, mod, _ -> SduiProfileHeaderComponent(c, mod) }
 
     // Interactive
     component("button", SduiButton::class, SduiButton.serializer()) { c, mod, scope -> SduiButtonComponent(c, mod, scope) }

@@ -69,6 +69,7 @@ class ErrorDialogScreensTest {
                 onNavigateToDetail = {},
                 onNavigateToList = {},
                 onNavigateToSearch = {},
+                onNavigateToAccount = {},
                 onSignIn = {}
             )
         }

@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.ammar.account.ui.AccountScreen
 import com.ammar.cinestream.auth.SignInHost
 import com.ammar.cinestream.auth.SignInViewModel
 import com.ammar.cinestream.auth.openInCustomTab
@@ -64,6 +65,20 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onNavigateToSearch = {
                                     navController.navigate("search_screen")
+                                },
+                                onNavigateToAccount = {
+                                    navController.navigate(ACCOUNT_ROUTE)
+                                }
+                            )
+                        }
+
+                        composable(ACCOUNT_ROUTE) {
+                            AccountScreen(
+                                onNavigateBack = { navController.popBackStack() },
+                                onSignedOut = { navController.popBackStack("home", inclusive = false) },
+                                onSignIn = signInViewModel::signIn,
+                                onNavigateToDetail = { movieId ->
+                                    navController.navigate("detail/$movieId")
                                 }
                             )
                         }

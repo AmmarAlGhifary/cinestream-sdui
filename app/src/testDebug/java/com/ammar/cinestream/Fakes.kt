@@ -77,6 +77,12 @@ class FakeSessions : SessionRepository {
     }
 
     override suspend fun clear() = Unit
+
+    /** What a sign-out leaves behind, wherever it was asked for. */
+    fun signedOutElsewhere() {
+        session.value = SessionState.SignedOut
+        accountChanges.tryEmit(Unit)
+    }
 }
 
 fun screen(body: String, toolbar: String? = null): Result<SduiScreen> = Result.success(

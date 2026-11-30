@@ -48,6 +48,9 @@ data class SduiScaffold(
 data class SduiAppBar(
     val title: SduiComponent,
     val actions: List<SduiComponent> = emptyList(),
+    /** Usually a back button. Not shown on devices that navigate by gestures. */
+    @SerialName("navigation_icon")
+    val navigationIcon: SduiComponent? = null,
     override val modifier: SduiModifier? = null
 ) : SduiComponent
 
@@ -138,8 +141,9 @@ data class SduiMovieCarousel(
 data class SduiMovieCard(
     @SerialName("movie_id")
     val movieId: String,
+    /** Null when the movie has no poster. */
     @SerialName("poster_url")
-    val posterUrl: String,
+    val posterUrl: String? = null,
     val title: SduiComponent,
     val action: SduiAction? = null,
     override val modifier: SduiModifier? = null
@@ -154,6 +158,18 @@ data class SduiListItem(
     val title: SduiText,
     val subtitle: SduiText,
     val action: SduiAction? = null,
+    override val modifier: SduiModifier? = null
+) : SduiComponent
+
+// endregion
+
+// region Account
+
+@Serializable
+data class SduiProfileHeader(
+    @SerialName("avatar_url")
+    val avatarUrl: String? = null,
+    val username: String,
     override val modifier: SduiModifier? = null
 ) : SduiComponent
 

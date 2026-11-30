@@ -24,6 +24,7 @@ import com.ammar.cinestream.feature.home.R
 @Composable
 internal fun AccountMenu(
     username: String,
+    onOpenAccount: () -> Unit,
     onSignOut: () -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
@@ -42,6 +43,13 @@ internal fun AccountMenu(
                 else stringResource(R.string.home_signed_in_as, username),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.home_account)) },
+                onClick = {
+                    open = false
+                    onOpenAccount()
+                }
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.home_sign_out)) },
