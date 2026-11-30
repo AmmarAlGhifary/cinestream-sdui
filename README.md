@@ -58,6 +58,7 @@ flowchart LR
 | **`:feature:detail`** | [`/feature/detail`](https://github.com/AmmarAlGhifary/cinestream-sdui/tree/development/feature/detail) | Movie detail screen with dynamic metadata and similar film sections |
 | **`:feature:listMovie`** | [`/feature/listMovie`](https://github.com/AmmarAlGhifary/cinestream-sdui/tree/development/feature/listMovie) | Categorized vertical movie listing (Trending, Upcoming, Similar) |
 | **`:feature:search`** | [`/feature/search`](https://github.com/AmmarAlGhifary/cinestream-sdui/tree/development/feature/search) | Real-time movie search exploration screen |
+| **`:feature:account`** | [`/feature/account`](https://github.com/AmmarAlGhifary/cinestream-sdui/tree/development/feature/account) | The signed-in user's profile and favorite movies and TV shows |
 
 ---
 
@@ -72,6 +73,7 @@ The Android client dynamically consumes endpoints defined in [cinestream-sdui-ba
 | `/api/movie_detail_screen` | `GET` | `movie_id` | `:feature:detail` | Blueprint for movie backdrop, summary, and similar carousels |
 | `/api/movie_list_screen` | `GET` | `list_type`, `movie_id` | `:feature:listMovie` | Vertical list blueprint for categories (`trending`, `upcoming`, `similar`) |
 | `/api/search` | `GET` | `query` | `:feature:search` | Blueprint for search query results |
+| `/api/account_screen` | `GET` | None (signed in) | `:feature:account` | Blueprint for the profile and favorite lists; never cached |
 | `/api/auth/request_token` | `POST` | None | `:core:network` | Starts TMDB sign-in and returns the approval page |
 | `/api/auth/session` | `POST` / `DELETE` | `request_token`, `sign_in_secret` | `:core:network` | Creates the session after approval, or signs out |
 | `/api/favorite` | `POST` | `movie_id`, `favorite` | `:feature:detail` | Sets a favorite and returns the updated heart button |

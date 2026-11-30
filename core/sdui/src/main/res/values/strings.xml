@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Screen reader descriptions -->
+    <string name="sdui_back">Back</string>
+    <string name="sdui_no_poster">No poster</string>
+
     <!-- Failures without an HTTP status -->
     <string name="error_no_connection_title">No internet connection</string>
     <string name="error_no_connection_message">Check your connection and try again.</string>

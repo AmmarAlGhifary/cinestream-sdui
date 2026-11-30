@@ -29,6 +29,7 @@ fun HomeScreen(
     onNavigateToDetail: (String) -> Unit,
     onNavigateToList: (String) -> Unit,
     onNavigateToSearch: () -> Unit,
+    onNavigateToAccount: () -> Unit,
     onSignIn: () -> Unit
 ) {
 
@@ -65,7 +66,11 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize(),
                     toolbarTrailing = {
                         (session as? SessionState.SignedIn)?.let {
-                            AccountMenu(username = it.account.username, onSignOut = viewModel::signOut)
+                            AccountMenu(
+                                username = it.account.username,
+                                onOpenAccount = onNavigateToAccount,
+                                onSignOut = viewModel::signOut
+                            )
                         }
                     },
                     onAction = { action ->

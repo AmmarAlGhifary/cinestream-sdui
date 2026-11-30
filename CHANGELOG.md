@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-11-30
+
+This release needs backend v1.3.0 or newer.
+
+### Added
+
+- Account page, opened from "Account" in the home account menu when you are signed in, showing your TMDB avatar or initials and your username.
+- Horizontal rows of your favorite movies and favorite TV shows on the Account page. An empty row says so.
+- The Account page refreshes when you return to it and with pull-to-refresh.
+- The Account page's top-bar back arrow is hidden when the device uses gesture navigation.
+
+### Changed
+
+- A movie card without an action is no longer clickable.
+- A missing poster shows a placeholder.
+
+### Security
+
+- The Account page is kept in memory only, and is dropped on sign-out or when the server rejects the session (401).
+- Your avatar is never written to disk, and a new sign-in always reloads the page.
+
 ## [2.0.0] - 2026-11-28
 
 ### Added
@@ -49,5 +70,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Taps and actions no longer write their contents or destinations to the device log.
 - The client no longer contains or needs a TMDB API key.
 
-[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.0...development
+[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.1...development
+[2.0.1]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.1
 [2.0.0]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.0

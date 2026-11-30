@@ -1,12 +1,16 @@
 package com.ammar.sdui.presentation
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ammar.sdui.domain.model.SduiScaffold
 import io.github.ammaralghifary.blueprint.Blueprint
+import io.github.ammaralghifary.blueprint.model.NavigateAction
 import io.github.ammaralghifary.blueprint.model.SduiAction
 import io.github.ammaralghifary.blueprint.model.SduiComponent
 import io.github.ammaralghifary.blueprint.model.SduiScreen
@@ -36,7 +40,7 @@ fun SduiScreenRenderer(
     onAction: (SduiAction) -> Unit = {}
 ) {
     CompositionLocalProvider(LocalToolbarTrailing provides toolbarTrailing) {
-        BlueprintRenderer(screen, LocalSduiBlueprint.current, modifier, onAction = onAction)
+        BlueprintRenderer(screen, LocalSduiBlueprint.current, modifier, onAction = handlingBack(onAction))
     }
 }
 
@@ -47,7 +51,25 @@ fun SduiScreenRenderer(
     modifier: Modifier = Modifier,
     onAction: (SduiAction) -> Unit = {}
 ) {
-    BlueprintRenderer(component, LocalSduiBlueprint.current, modifier, onAction = onAction)
+    BlueprintRenderer(component, LocalSduiBlueprint.current, modifier, onAction = handlingBack(onAction))
+}
+
+/** A navigation_action to this destination means "go back"; every screen treats it alike. */
+private const val BACK = "back"
+
+/** [onAction], except that going back is done here, the same way as the system back button. */
+@Composable
+private fun handlingBack(onAction: (SduiAction) -> Unit): (SduiAction) -> Unit {
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    return { action ->
+        if (action is NavigateAction && action.destination == BACK) {
+            // Not while the screen is already leaving: a second tap would pop the one underneath.
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) back?.onBackPressed()
+        } else {
+            onAction(action)
+        }
+    }
 }
 
 /** The screen's body without the toolbar scaffold, for hosts that draw their own chrome (e.g. search). */

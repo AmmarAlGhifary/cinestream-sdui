@@ -67,8 +67,12 @@ fun SduiScaffoldComponent(model: SduiScaffold, modifier: Modifier, scope: SduiSc
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SduiAppBarComponent(model: SduiAppBar, modifier: Modifier, scope: SduiScope) {
+    val gestures = rememberGestureNavigation()
     TopAppBar(
         title = { scope.Render(model.title) },
+        navigationIcon = {
+            if (!gestures) model.navigationIcon?.let { scope.Render(it) }
+        },
         actions = {
             model.actions.forEach { scope.Render(it) }
             LocalToolbarTrailing.current()
