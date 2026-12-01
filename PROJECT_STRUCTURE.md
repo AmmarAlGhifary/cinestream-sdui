@@ -20,7 +20,7 @@ Feature packages are `com.ammar.<name>` (lowercase), each split into `ui`, `view
 - **`:feature:listMovie`**: `movie_list_screen`, by `list_type` and an optional `movie_id`.
 - **`:feature:search`**: a search field with a 500 ms delay and a 200-character limit.
 - **`:feature:account`**: `account_screen`, refreshed on return, held in memory and dropped on sign-out or a 401.
-- **`:feature:player`**: the Media3 dependencies and empty `data` and `domain` packages; no playback yet.
+- **`:feature:player`**: playback models, `PlaybackRepository` for `api/v1/playback/{mediaId}`, the policy sanitizer and Media3; no player yet.
 
 Features depend on `:core:sdui` and `:core:designsystems`; `:core:sdui` also exposes `:core:network` to them.
 

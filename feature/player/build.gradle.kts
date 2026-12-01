@@ -29,10 +29,15 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // android.util.Log is a no-op in plain JVM tests.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
     implementation(project(":core:designsystems"))
+    implementation(project(":core:network"))
     implementation(project(":core:sdui"))
 
     implementation(libs.androidx.core.ktx)
@@ -57,12 +62,16 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization.converter)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.ui.compose.material3)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
 }
 
 kotlin {
