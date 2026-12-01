@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- White in light and dark mode, so the black logo always reads. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>
