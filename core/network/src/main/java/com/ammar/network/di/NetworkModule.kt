@@ -41,7 +41,11 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideJsonParser(): Json {
-        return Json { ignoreUnknownKeys = true }
+        return Json {
+            ignoreUnknownKeys = true
+            // A null or an unknown enum value becomes the property's default, if it has one.
+            coerceInputValues = true
+        }
     }
 
     @Provides
