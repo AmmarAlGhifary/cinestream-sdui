@@ -1,79 +1,35 @@
 # Project Structure
 
-This project is a multi-module Android application engineered around a Server-Driven UI (SDUI) architecture.
+## Modules
 
-The repository is modularized into `app`, `core`, and `feature` components.
+- **`:app`** (`com.ammar.cinestream`): `MainApplication` sets up Hilt; `MainActivity` holds the navigation graph and
+  receives the sign-in link. `auth` has `SignInViewModel`, `SignInHost` and the Custom Tab launcher.
+- **`:core:sdui`** (`com.ammar.sdui`): `data/repository` fetches, decodes and sends actions; `domain` has the
+  component and action models, repository interfaces and use cases; `presentation` has `SduiScreenRenderer`, the
+  Compose `components`, `CineStreamRegistry` (in `registry`) and `ErrorMapper` (in `error`).
+- **`:core:network`** (`com.ammar.network`): `source` has the API services, data sources and interceptors; `error`
+  has `AppError` and `HttpErrorParser`; `session` has TMDB sign-in (`SessionRepository`, `SessionStore`); `di`
+  provides them. The backend URL is compiled in here.
+- **`:core:designsystems`** (`com.ammar.designsystems`): `CinestreamTheme`, colors, `ErrorDialog` and
+  `RetryPlaceholder`.
 
----
+Feature packages are `com.ammar.<name>` (lowercase), each split into `ui`, `viewmodel` and `state`.
 
-## Modules Directory
+- **`:feature:home`**: the `home` screen, with an account menu added to its toolbar while signed in.
+- **`:feature:detail`**: `movie_detail_screen`, including server actions such as saving a favorite.
+- **`:feature:listMovie`**: `movie_list_screen`, by `list_type` and an optional `movie_id`.
+- **`:feature:search`**: a search field with a 500 ms delay and a 200-character limit.
+- **`:feature:account`**: `account_screen`, refreshed on return, held in memory and dropped on sign-out or a 401.
 
-### 🚀 SDUI Architecture Modules
+Features depend on `:core:sdui` and `:core:designsystems`; `:core:sdui` also exposes `:core:network` to them.
 
-#### 1. `app`
-The main application entry point and dependency injection root for the SDUI engine.
-- **Package**: `com.ammar.cinestream`
-- **Responsibilities**: Application-level initialization, Dagger Hilt DI container setup, and global navigation wiring (`MainActivity`).
+## Patterns
 
-#### 2. `core`
-Reusable foundational libraries and shared data layer logic.
-
-* **`core:sdui`** (Server-Driven UI Engine, built on [Blueprint](https://github.com/AmmarAlGhifary/blueprint))
-  Decodes server responses and renders them as Jetpack Compose. Decoding and the render loop come from
-  Blueprint (`io.github.ammaralghifary:blueprint-core` 0.4.0); this module supplies CineStream's vocabulary.
-  - `data/repository`: Fetches SDUI JSON and decodes it with `Blueprint.decodeScreen`. Folds `toolbar` + `body` into a `screen_scaffold` node.
-  - `domain/model`: CineStream component and action models, implementing Blueprint's `SduiComponent` / `SduiAction` interfaces.
-  - `domain/usecase`: SDUI business logic.
-  - `domain/model/ActionResult`: updates the favorite button from the answer to an `api_action`.
-  - `presentation/error`: `ErrorMapper`, the one place that maps an `AppError` (backend code first, HTTP status second) to user-facing text and a retry decision.
-  - `presentation/components`: Compose renderers, each receiving Blueprint's `SduiScope` to render children and dispatch actions.
-  - `presentation/registry`: `CineStreamRegistry` binds every JSON `type` to a model and renderer; `CineStreamBlueprint` is the shared instance, provided by Hilt and passed to the renderer through `LocalSduiBlueprint`.
-  - Tolerant decoding: an unknown or malformed node degrades alone (placeholder in debug, nothing in release) and is logged under the `Blueprint` tag.
-
-* **`core:network`**
-  Handles external API communications and networking infrastructure.
-  - `di`: Network module dependency injection provisioning.
-  - `source`: Retrofit API services, interceptors, and network data sources.
-  - `error`: `AppError`, the typed list of load failures, and the parser for the backend's error body and `Retry-After`.
-  - `session`: TMDB sign-in (`SessionRepository`). The session is stored encrypted with an AndroidKeyStore key and excluded from backup. The auth interceptor signs requests to the backend only and drops a dead session.
-
-* **`core:designsystems`**
-  Shared UI design system, tokens, typography, and themes.
-  - `theme`: Compose Material 3 theme definitions, color palettes, and typography used globally.
-  - `ErrorDialog` (the single entry point that draws an error, from an `ErrorDialogModel`) and `RetryPlaceholder`.
-
-#### 3. `feature`
-Feature modules implementing specific screens driven by the SDUI engine under an MVVM architecture.
-
-* **`feature:home`**
-  - `state`: UI states for the home dashboard.
-  - `ui`: Dynamic home feed containing hero sections and carousels, plus the account menu (sign out) that the app adds to the toolbar while signed in.
-  - `viewmodel`: Coordinates SDUI blueprint fetching and refresh states.
-
-* **`feature:detail`**
-  - `state`: UI states for the movie detail screen.
-  - `ui`: Detail view rendering metadata and similar movie carousels.
-  - `viewmodel`: Handles movie-specific blueprint retrieval.
-
-* **`feature:listMovie`**
-  - `state`: UI states for movie category lists.
-  - `ui`: Vertical list layouts for categories (Trending, Upcoming, Similar).
-  - `viewmodel`: Handles pagination and query filters.
-
-* **`feature:account`**
-  - `state`: UI states for the signed-in user's page.
-  - `ui`: Profile and favorite lists, refreshed on every return. Held in memory only and dropped on sign-out.
-  - `viewmodel`: Fetches `account_screen` and follows sign-in and sign-out.
-
-* **`feature:search`**
-  - `state`: UI states for the search flow.
-  - `ui`: Real-time search query bar and vertical results.
-  - `viewmodel`: Query processing and debounce handling.
-
----
-
-## Key Architectural Patterns
-
-- **Modularization**: Strict separation of concerns by layers (`core`, `feature`) to improve build speeds, promote reusability, and prevent unintended coupling.
-- **Clean Architecture & MVVM**: Unidirectional data flow (UDF) with immutable UI state and Kotlin Coroutines/Flow.
-- **Server-Driven UI (SDUI)**: Client acts as a declarative rendering runtime, allowing dynamic updates to UI hierarchy, components, and user actions directly from the backend without client application releases.
+- Screens are JSON from the backend, decoded by [Blueprint](https://github.com/AmmarAlGhifary/blueprint) with
+  `CineStreamRegistry` and drawn by `SduiScreenRenderer`. The repository folds `toolbar` and `body` into one
+  scaffold. A broken or unknown node inside the body degrades alone; an unreadable screen or body root is an error.
+- A server-sent `api_action` may only call a path under `/api/` on the backend, never a sign-in endpoint.
+- Each feature has its own ViewModel and UiState, and reacts when the user signs in or out.
+- Failures become an `AppError`; `ErrorMapper` chooses the text and whether to retry, and `ErrorDialog` shows it.
+- The session is stored encrypted with an Android Keystore key and left out of backups and device transfer.
+  `AuthInterceptor` adds it only to requests for the backend origin and drops it when the backend rejects it.
