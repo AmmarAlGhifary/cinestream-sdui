@@ -5,24 +5,19 @@ import com.ammar.player.data.PlaybackApi
 import com.ammar.player.data.PlaybackRepositoryImpl
 import com.ammar.player.data.PlaybackSessionDto
 import com.ammar.player.data.StreamSourceDto
+import com.ammar.player.domain.model.PlaybackMarkers
 import com.ammar.player.domain.model.PlaybackSession
 import com.ammar.player.domain.model.StreamProtocol
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import retrofit2.Retrofit
 
 private const val PRIMARY = "https://example.test/a.m3u8"
 private const val FALLBACK = "https://example.test/b.m3u8"
-private val json = Json { ignoreUnknownKeys = true }
 
 class PlaybackRepositoryImplTest {
 
@@ -105,21 +100,10 @@ class PlaybackRepositoryImplTest {
 
         assertEquals("550", session.mediaId)
         assertNull(session.posterUrl)
+        assertEquals(PlaybackMarkers(null, null, null), session.markers)
         assertFalse(session.stream.isLive)
         assertFalse(session.policy.allowDownload)
         assertFalse(session.telemetry.enabled)
-    }
-
-    private fun serve(response: MockResponse): Result<PlaybackSession> = MockWebServer().use { server ->
-        server.enqueue(response)
-        val api = Retrofit.Builder()
-            .baseUrl(server.url("/"))
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(PlaybackApi::class.java)
-        val result = runBlocking { PlaybackRepositoryImpl(api).getPlayback("550", "wifi", "id") }
-        assertEquals("/api/v1/playback/550?network=wifi&lang=id", server.takeRequest().path)
-        result
     }
 
     @Test
