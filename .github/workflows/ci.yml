@@ -38,11 +38,13 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/development' }}
 
       - name: Build and unit test
-        run: ./gradlew assembleDebug assembleRelease testDebugUnitTest --continue --stacktrace
+        run: ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug --continue --stacktrace
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: '**/build/reports/tests/'
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results-*.html

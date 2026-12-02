@@ -7,8 +7,6 @@ import com.ammar.listmovie.state.ListMovieUiState
 import com.ammar.network.error.AppError
 import com.ammar.network.error.toAppError
 import com.ammar.network.session.SessionRepository
-import io.github.ammaralghifary.blueprint.model.NavigateAction
-import io.github.ammaralghifary.blueprint.model.SduiAction
 import com.ammar.sdui.domain.usecase.GetSduiScreenUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -99,15 +97,6 @@ class ListMovieViewModel @Inject constructor(
                 is ListMovieUiState.Error -> state.copy(showDialog = false)
                 ListMovieUiState.Loading -> state
             }
-        }
-    }
-
-    fun handleAction(action: SduiAction) {
-        when (action) {
-            is NavigateAction -> {
-                android.util.Log.d("SduiAction", "Unhandled action: ${action.javaClass.simpleName}")
-            }
-            else -> {}
         }
     }
 }

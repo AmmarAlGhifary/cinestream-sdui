@@ -1,6 +1,7 @@
 package com.ammar.network.session
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import java.security.GeneralSecurityException
 import java.security.ProviderException
 import java.util.Base64
@@ -20,15 +21,15 @@ internal class SharedPreferencesStore(open: () -> SharedPreferences) : KeyValueS
     override fun get(name: String): String? = preferences.getString(name, null)
 
     override fun put(name: String, value: String) {
-        preferences.edit().putString(name, value).apply()
+        preferences.edit { putString(name, value) }
     }
 
     override fun remove(name: String) {
-        preferences.edit().remove(name).apply()
+        preferences.edit { remove(name) }
     }
 
     override fun clear() {
-        preferences.edit().clear().apply()
+        preferences.edit { clear() }
     }
 }
 
