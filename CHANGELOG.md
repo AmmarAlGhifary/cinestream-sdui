@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-02 (Hygiene)
+
+A hygiene release with code and build cleanup and no new features.
+
+### Changed
+
+- Blueprint is updated from 0.4.0 to 0.5.0.
+- The version list now states kotlinx-serialization 1.11.0, which is what already shipped.
+- The release APK is about 2.5 MB smaller, because unused dependencies were removed: gson, navigation-compose in the feature modules, coil in `:app`, material, constraintlayout, and appcompat outside `:app`.
+- The player module declares its own network permission. The app's permissions are unchanged.
+
+### Fixed
+
+- Lint errors in `:feature:player` (`MissingPermission`).
+- Small lint cleanups.
+
+### Build
+
+- CI runs lint and fails on lint errors.
+- The Gradle heap is raised to 4 GB.
+
 ## [2.0.2] - 2026-12-02
 
 ### Added
@@ -91,7 +112,8 @@ This release needs backend v1.3.0 or newer.
 - Taps and actions no longer write their contents or destinations to the device log.
 - The client no longer contains or needs a TMDB API key.
 
-[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.2...development
+[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.3...development
+[2.0.3]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.1
 [2.0.0]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.0
