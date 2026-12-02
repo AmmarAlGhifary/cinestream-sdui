@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-02
+
+### Added
+
+- The account icon on the home screen is always shown. When you are signed out, its menu offers "Sign in".
+- A new CineStream launcher icon: adaptive, themed (monochrome) and legacy, at all densities.
+
+### Fixed
+
+- The share button now opens the system share sheet with the text sent by the server, and works on any screen.
+
+### Changed
+
+- A shorter README and project structure guide.
+- Compose BOM 2026.05.00 (Material 3 1.4.0), pulled in by Media3.
+
+### Internal
+
+- Not visible to users yet: the playback foundation (`:feature:player`, Media3 1.11.1, the playback API models, the policy sanitizer and `NetworkTypeProvider`).
+- New manifest permissions: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and `ACCESS_NETWORK_STATE`, plus `WAKE_LOCK` from Media3. None of them prompts the user.
+
 ## [2.0.1] - 2026-11-30
 
 This release needs backend v1.3.0 or newer.
@@ -70,6 +91,7 @@ This release needs backend v1.3.0 or newer.
 - Taps and actions no longer write their contents or destinations to the device log.
 - The client no longer contains or needs a TMDB API key.
 
-[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.1...development
+[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.2...development
+[2.0.2]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.1
 [2.0.0]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.0
