@@ -15,7 +15,7 @@
 
 Feature packages are `com.ammar.<name>` (lowercase), each split into `ui`, `viewmodel` and `state`.
 
-- **`:feature:home`**: the `home` screen, with an account menu added to its toolbar while signed in.
+- **`:feature:home`**: the `home` screen, with an account menu added to its toolbar: Sign in when signed out, the account and Sign out otherwise.
 - **`:feature:detail`**: `movie_detail_screen`, including server actions such as saving a favorite.
 - **`:feature:listMovie`**: `movie_list_screen`, by `list_type` and an optional `movie_id`.
 - **`:feature:search`**: a search field with a 500 ms delay and a 200-character limit.
