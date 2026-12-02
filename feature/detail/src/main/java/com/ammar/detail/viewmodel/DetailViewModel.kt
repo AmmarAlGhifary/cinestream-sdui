@@ -13,7 +13,6 @@ import com.ammar.sdui.domain.model.updatedBy
 import com.ammar.sdui.domain.model.ApiAction
 import io.github.ammaralghifary.blueprint.model.NavigateAction
 import io.github.ammaralghifary.blueprint.model.SduiAction
-import com.ammar.sdui.domain.model.ShareAction
 import com.ammar.sdui.domain.usecase.GetSduiScreenUseCase
 import com.ammar.sdui.domain.usecase.SendApiActionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -133,9 +132,6 @@ class DetailViewModel @Inject constructor(
                 }
             }
             is ApiAction -> send(action)
-            is ShareAction -> {
-                android.util.Log.d("SduiAction", "Unhandled action: ${action.javaClass.simpleName}")
-            }
         }
     }
 
