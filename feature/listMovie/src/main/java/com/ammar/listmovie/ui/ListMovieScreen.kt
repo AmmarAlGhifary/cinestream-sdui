@@ -79,8 +79,6 @@ fun ListMovieScreen(
                             if (movieId != null) {
                                 onNavigateToDetail(movieId)
                             }
-                        } else {
-                            viewModel.handleAction(action)
                         }
                     }
                 )
