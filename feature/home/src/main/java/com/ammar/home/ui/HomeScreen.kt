@@ -15,7 +15,6 @@ import com.ammar.designsystems.ErrorDialog
 import com.ammar.designsystems.RetryPlaceholder
 import com.ammar.home.state.HomeUiState
 import com.ammar.home.viewmodel.HomeViewModel
-import com.ammar.network.session.SessionState
 import io.github.ammaralghifary.blueprint.model.NavigateAction
 import com.ammar.sdui.presentation.SduiScreenRenderer
 import com.ammar.sdui.presentation.error.errorDialogModel
@@ -65,13 +64,12 @@ fun HomeScreen(
                     screen = state.screen,
                     modifier = Modifier.fillMaxSize(),
                     toolbarTrailing = {
-                        (session as? SessionState.SignedIn)?.let {
-                            AccountMenu(
-                                username = it.account.username,
-                                onOpenAccount = onNavigateToAccount,
-                                onSignOut = viewModel::signOut
-                            )
-                        }
+                        AccountMenu(
+                            session = session,
+                            onOpenAccount = onNavigateToAccount,
+                            onSignOut = viewModel::signOut,
+                            onSignIn = onSignIn
+                        )
                     },
                     onAction = { action ->
                         if (action is NavigateAction) {

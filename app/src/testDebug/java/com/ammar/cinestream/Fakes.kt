@@ -45,9 +45,21 @@ class FakeSessions : SessionRepository {
     var signOuts = 0
     val links = mutableListOf<String>()
 
+    /** The approval page is only ready once this completes, when set. */
+    var startGate: CompletableDeferred<Unit>? = null
+
     override suspend fun startSignIn(): Result<String> {
         starts++
+        startGate?.await()
         return start
+    }
+
+    /** As in the real repository, a finished sign-in is the session. */
+    private fun signedIn(outcome: SignInOutcome) {
+        if (outcome is SignInOutcome.SignedIn) {
+            session.value = SessionState.SignedIn(outcome.account)
+            accountChanges.tryEmit(Unit)
+        }
     }
 
     /** Completes a link only once this does, when set. */
@@ -57,13 +69,13 @@ class FakeSessions : SessionRepository {
 
     override suspend fun resumeSignIn(): Result<SignInOutcome> {
         resumes++
-        return resume.onSuccess { if (it is SignInOutcome.SignedIn) accountChanges.tryEmit(Unit) }
+        return resume.onSuccess(::signedIn)
     }
 
     override suspend fun completeSignIn(link: String): Result<SignInOutcome> {
         links += link
         completeGate?.await()
-        return complete.onSuccess { if (it is SignInOutcome.SignedIn) accountChanges.tryEmit(Unit) }
+        return complete.onSuccess(::signedIn)
     }
 
     /** What the server call does; the session is forgotten either way, as in the real repository. */

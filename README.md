@@ -16,7 +16,7 @@ server-driven UI library. Signing in with TMDB adds favorites and an Account pag
 ## Modules
 
 The app is split into `:app`, `:core:sdui`, `:core:network`, `:core:designsystems` and the `:feature:` modules
-`home`, `detail`, `listMovie`, `search` and `account`. See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
+`home`, `detail`, `listMovie`, `search`, `account` and `player`. See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
 
 ## Build and run
 

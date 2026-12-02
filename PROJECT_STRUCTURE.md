@@ -15,11 +15,12 @@
 
 Feature packages are `com.ammar.<name>` (lowercase), each split into `ui`, `viewmodel` and `state`.
 
-- **`:feature:home`**: the `home` screen, with an account menu added to its toolbar while signed in.
+- **`:feature:home`**: the `home` screen, with an account menu added to its toolbar: Sign in when signed out, the account and Sign out otherwise.
 - **`:feature:detail`**: `movie_detail_screen`, including server actions such as saving a favorite.
 - **`:feature:listMovie`**: `movie_list_screen`, by `list_type` and an optional `movie_id`.
 - **`:feature:search`**: a search field with a 500 ms delay and a 200-character limit.
 - **`:feature:account`**: `account_screen`, refreshed on return, held in memory and dropped on sign-out or a 401.
+- **`:feature:player`**: playback models, `PlaybackRepository` for `api/v1/playback/{mediaId}`, the policy sanitizer and Media3; no player yet.
 
 Features depend on `:core:sdui` and `:core:designsystems`; `:core:sdui` also exposes `:core:network` to them.
 
