@@ -127,10 +127,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.browser)
-    implementation(libs.material)
     implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.coil.compose)
     implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.hilt.android)
