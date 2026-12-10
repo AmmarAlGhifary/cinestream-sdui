@@ -6,7 +6,15 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import okhttp3.Headers
 import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
+
+/** [AppError.Http] for an answer that was read elsewhere, such as an `api_call`'s. */
+fun httpError(status: Int, headers: Map<String, List<String>>, body: String): AppError.Http {
+    val all = Headers.Builder()
+    headers.forEach { (name, values) -> values.forEach { all.addUnsafeNonAscii(name, it) } }
+    return HttpErrorParser.parse(status, all.build(), body.toResponseBody())
+}
 
 /**
  * Reads the backend's error contract:

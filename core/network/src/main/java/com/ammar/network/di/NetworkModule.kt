@@ -7,6 +7,8 @@ import com.ammar.network.source.ActionDataSourceImpl
 import com.ammar.network.source.ApiLoggingInterceptor
 import com.ammar.network.source.AuthInterceptor
 import com.ammar.network.source.SduiApiService
+import com.ammar.network.source.SduiCallDataSource
+import com.ammar.network.source.withSchemaHeaders
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -62,7 +64,19 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideSduiApiService(retrofit: Retrofit): SduiApiService {
-        return retrofit.create(SduiApiService::class.java)
+    fun provideSduiApiService(retrofit: Retrofit, okHttpClient: OkHttpClient): SduiApiService {
+        return retrofit.newBuilder()
+            .client(okHttpClient.forSdui())
+            .build()
+            .create(SduiApiService::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideSduiCallDataSource(okHttpClient: OkHttpClient): SduiCallDataSource =
+        ActionDataSourceImpl(okHttpClient.forSdui(), BuildConfig.BASE_URL.toHttpUrl())
+
+    /** For screen loads and api_call, the requests whose answers depend on the schema. */
+    private fun OkHttpClient.forSdui(): OkHttpClient =
+        withSchemaHeaders(BuildConfig.SDUI_V2, BuildConfig.BLUEPRINT_VERSION)
 }

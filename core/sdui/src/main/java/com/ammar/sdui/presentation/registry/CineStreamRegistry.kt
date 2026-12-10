@@ -2,6 +2,9 @@ package com.ammar.sdui.presentation.registry
 
 import android.util.Log
 import com.ammar.sdui.domain.model.ApiAction
+import com.ammar.sdui.domain.model.RouteAction
+import com.ammar.sdui.domain.model.SduiToolbarSlot
+import com.ammar.sdui.presentation.LocalToolbarTrailing
 import com.ammar.sdui.domain.model.ShareAction
 import com.ammar.sdui.domain.model.SduiAppBar
 import com.ammar.sdui.domain.model.SduiButton
@@ -38,25 +41,32 @@ import com.ammar.sdui.presentation.components.SduiTextButtonComponent
 import com.ammar.sdui.presentation.components.SduiToolbarTitleComponent
 import com.ammar.sdui.presentation.components.SduiVerticalListComponent
 import io.github.ammaralghifary.blueprint.Blueprint
+import io.github.ammaralghifary.blueprint.actions.sduiActions
+import io.github.ammaralghifary.blueprint.defaults.DefaultSduiRegistry
 import io.github.ammaralghifary.blueprint.model.NavigateAction
 import io.github.ammaralghifary.blueprint.registry.sduiRegistry
 
 /**
  * The wire vocabulary of the sdui-backend: every JSON `type` the client understands, bound to its
- * model and composable. Anything not listed here degrades to Blueprint's fallback (a labelled
+ * model and composable. Blueprint's stock components and actions come first, then CineStream's own,
+ * which win where a name is shared. Anything not registered degrades to Blueprint's fallback (a labelled
  * placeholder in debug builds, nothing in release) instead of failing the screen.
  */
 val CineStreamRegistry = sduiRegistry {
+    include(DefaultSduiRegistry)
+    sduiActions()
+
     // Layout
     component(SCAFFOLD_TYPE, SduiScaffold::class, SduiScaffold.serializer()) { c, mod, scope -> SduiScaffoldComponent(c, mod, scope) }
     component("app_bar", SduiAppBar::class, SduiAppBar.serializer()) { c, mod, scope -> SduiAppBarComponent(c, mod, scope) }
-    component("column", SduiColumn::class, SduiColumn.serializer()) { c, mod, scope -> SduiColumnComponent(c, mod, scope) }
+    component("column", SduiColumn::class, SduiColumn.serializer(), replace = true) { c, mod, scope -> SduiColumnComponent(c, mod, scope) }
+    component(TOOLBAR_SLOT_TYPE, SduiToolbarSlot::class, SduiToolbarSlot.serializer()) { _, _, _ -> LocalToolbarTrailing.current() }
     component("section_header", SduiSectionHeader::class, SduiSectionHeader.serializer()) { c, mod, scope -> SduiSectionHeaderComponent(c, mod, scope) }
     component("section_header_detail", SduiSectionHeaderDetail::class, SduiSectionHeaderDetail.serializer()) { c, mod, scope -> SduiSectionHeaderDetailComponent(c, mod, scope) }
     component("vertical_list", SduiVerticalList::class, SduiVerticalList.serializer()) { c, mod, scope -> SduiVerticalListComponent(c, mod, scope) }
 
     // Content
-    component("text", SduiText::class, SduiText.serializer()) { c, mod, _ -> SdUiTextComponent(c, mod) }
+    component("text", SduiText::class, SduiText.serializer(), replace = true) { c, mod, scope -> SdUiTextComponent(c, mod, scope) }
     component("toolbar_title", SduiToolbarTitle::class, SduiToolbarTitle.serializer()) { c, mod, _ -> SduiToolbarTitleComponent(c, mod) }
 
     // Media
@@ -70,18 +80,23 @@ val CineStreamRegistry = sduiRegistry {
     component("profile_header", SduiProfileHeader::class, SduiProfileHeader.serializer()) { c, mod, _ -> SduiProfileHeaderComponent(c, mod) }
 
     // Interactive
-    component("button", SduiButton::class, SduiButton.serializer()) { c, mod, scope -> SduiButtonComponent(c, mod, scope) }
+    component("button", SduiButton::class, SduiButton.serializer(), replace = true) { c, mod, scope -> SduiButtonComponent(c, mod, scope) }
     component("text_button", SduiTextButton::class, SduiTextButton.serializer()) { c, mod, scope -> SduiTextButtonComponent(c, mod, scope) }
-    component("icon_button", SduiIconButton::class, SduiIconButton.serializer()) { c, mod, scope -> SduiIconButtonComponent(c, mod, scope) }
+    component("icon_button", SduiIconButton::class, SduiIconButton.serializer(), replace = true) { c, mod, scope -> SduiIconButtonComponent(c, mod, scope) }
 
     // Actions
-    action("navigation_action", NavigateAction::class, NavigateAction.serializer())
     action("api_action", ApiAction::class, ApiAction.serializer())
     action("share_action", ShareAction::class, ShareAction.serializer())
+    // Takes NavigateAction off the stock name, so navigation_action can keep it.
+    action("navigate", RouteAction::class, RouteAction.serializer(), replace = true)
+    action("navigation_action", NavigateAction::class, NavigateAction.serializer())
 }
 
 /** Registry key of the synthetic [SduiScaffold] the repository builds from `toolbar` + `body`. Never sent by the server. */
 internal const val SCAFFOLD_TYPE = "screen_scaffold"
+
+/** Registry key of the synthetic [SduiToolbarSlot]. Never sent by the server. */
+private const val TOOLBAR_SLOT_TYPE = "screen_toolbar_slot"
 
 /**
  * The app's Blueprint instance. Hilt provides it to the repository (decoding) and to the app root,

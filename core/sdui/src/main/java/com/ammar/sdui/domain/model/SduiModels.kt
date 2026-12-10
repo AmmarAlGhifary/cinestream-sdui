@@ -2,6 +2,7 @@ package com.ammar.sdui.domain.model
 
 import io.github.ammaralghifary.blueprint.model.SduiAction
 import io.github.ammaralghifary.blueprint.model.SduiComponent
+import io.github.ammaralghifary.blueprint.model.SduiIdentifiable
 import io.github.ammaralghifary.blueprint.model.SduiModifier
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,6 +16,9 @@ import kotlinx.serialization.json.JsonObject
  * unchanged from the previous hand-written engine, so the sdui-backend payloads stay valid.
  *
  * Navigation uses Blueprint's NavigateAction (registered as "navigation_action").
+ *
+ * `text`, `button`, `icon_button` and `column` are also stock Blueprint names, with other fields. Their
+ * classes here read both shapes: a schema 1 node is drawn by CineStream, a schema 2 one as stock.
  */
 
 // region Actions
@@ -30,6 +34,16 @@ data class ApiAction(
 @Serializable
 data class ShareAction(
     val content: String
+) : SduiAction
+
+/**
+ * Blueprint's `navigate`, which a Blueprint cannot bind to NavigateAction while `navigation_action`
+ * is bound to it. The renderer hands it to screens as a NavigateAction.
+ */
+@Serializable
+data class RouteAction(
+    val destination: String,
+    val params: Map<String, String> = emptyMap()
 ) : SduiAction
 
 // endregion
@@ -57,6 +71,15 @@ data class SduiAppBar(
 @Serializable
 data class SduiColumn(
     val children: List<SduiComponent> = emptyList(),
+    override val modifier: SduiModifier? = null,
+    val arrangement: String? = null,
+    val scrollable: Boolean = false,
+    override val id: String? = null
+) : SduiComponent, SduiIdentifiable
+
+/** Where the app's own toolbar content goes in a root `top_bar`. Added by the renderer. */
+@Serializable
+data class SduiToolbarSlot(
     override val modifier: SduiModifier? = null
 ) : SduiComponent
 
@@ -89,9 +112,21 @@ data class SduiVerticalList(
 @Serializable
 data class SduiText(
     @SerialName("text_content")
-    val textContent: String,
-    override val modifier: SduiModifier? = null
-) : SduiComponent
+    val v1Text: String? = null,
+    override val modifier: SduiModifier? = null,
+    val text: String? = null,
+    val style: String? = null,
+    @SerialName("max_lines")
+    val maxLines: Int? = null,
+    val align: String? = null,
+    override val id: String? = null
+) : SduiComponent, SduiIdentifiable {
+    init {
+        require(v1Text != null || text != null) { "A text needs text_content or text" }
+    }
+
+    val textContent: String get() = v1Text ?: text.orEmpty()
+}
 
 @Serializable
 data class SduiToolbarTitle(
@@ -182,8 +217,10 @@ data class SduiButton(
     val text: String,
     val style: String = "primary",
     val action: SduiAction? = null,
-    override val modifier: SduiModifier? = null
-) : SduiComponent
+    override val modifier: SduiModifier? = null,
+    val variant: String? = null,
+    override val id: String? = null
+) : SduiComponent, SduiIdentifiable
 
 @Serializable
 data class SduiTextButton(
@@ -194,9 +231,19 @@ data class SduiTextButton(
 
 @Serializable
 data class SduiIconButton(
-    @SerialName("icon_name") val iconName: String,
+    @SerialName("icon_name") val v1Icon: String? = null,
     val action: SduiAction? = null,
-    override val modifier: SduiModifier? = null
-) : SduiComponent
+    override val modifier: SduiModifier? = null,
+    val icon: String? = null,
+    @SerialName("content_description") val contentDescription: String? = null,
+    val tint: String? = null,
+    override val id: String? = null
+) : SduiComponent, SduiIdentifiable {
+    init {
+        require(v1Icon != null || icon != null) { "An icon button needs icon_name or icon" }
+    }
+
+    val iconName: String get() = v1Icon ?: icon.orEmpty()
+}
 
 // endregion

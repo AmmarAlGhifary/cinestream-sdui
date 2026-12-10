@@ -21,9 +21,13 @@ import com.ammar.detail.ui.DetailScreen
 import com.ammar.home.ui.HomeScreen
 import com.ammar.listmovie.ui.ListMovieScreen
 import com.ammar.search.ui.SearchScreen
+import com.ammar.network.session.SessionRepository
 import com.ammar.sdui.presentation.LocalSduiBlueprint
+import com.ammar.sdui.presentation.LocalSduiHost
+import com.ammar.sdui.presentation.SduiHost
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.ammaralghifary.blueprint.Blueprint
+import io.github.ammaralghifary.blueprint.actions.SduiApiExecutor
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -32,6 +36,12 @@ class MainActivity : ComponentActivity() {
     /** The same instance the SDUI repository decodes with. */
     @Inject
     lateinit var blueprint: Blueprint
+
+    @Inject
+    lateinit var apiExecutor: SduiApiExecutor
+
+    @Inject
+    lateinit var sessionRepository: SessionRepository
 
     private val signInViewModel: SignInViewModel by viewModels()
 
@@ -42,8 +52,15 @@ class MainActivity : ComponentActivity() {
         // link, which has already been used.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) handleLink(intent)
+        // Screens' action controllers outlive the activity, so nothing here may hold it.
+        val sessions = sessionRepository
+        val sduiHost = SduiHost(
+            executor = apiExecutor,
+            signOut = { sessions.signOut() },
+            signIn = signInViewModel::signIn
+        )
         setContent {
-            CompositionLocalProvider(LocalSduiBlueprint provides blueprint) {
+            CompositionLocalProvider(LocalSduiBlueprint provides blueprint, LocalSduiHost provides sduiHost) {
                 CinestreamTheme {
                     val navController = rememberNavController()
 
