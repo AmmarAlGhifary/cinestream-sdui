@@ -68,6 +68,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the release app, whose signature a debug build cannot replace.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
