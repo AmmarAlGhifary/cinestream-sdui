@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-10
+
+The first step of moving CineStream onto Blueprint's stock components. Screens look and behave as before.
+
+### Added
+
+- The app can render the backend's v2 (stock Blueprint) screens. Only debug builds made with `-PSDUI_V2=true` ask for them; release builds always get v1.
+- `api_call` support with in-place updates (the favorite heart), with the same endpoint rules, error dialog and sign-out as `api_action`.
+- A stock `top_bar`, whose back icon follows the gesture-navigation rule.
+- `share_action` is registered as a custom action.
+
+### Changed
+
+- Blueprint is updated from 0.5.0 to 0.7.1, and `blueprint-defaults` and `blueprint-actions` are now included.
+- Coil 3.4.0 is added next to Coil 2.
+- okio (3.6.0 to 3.16.4) and exifinterface (1.3.6 to 1.4.2) come in at newer versions through Coil 3.
+
+### Fixed
+
+- A network failure of a v2 `api_call` shows the error dialog.
+
+### Docs
+
+- The README is rewritten to match the backend's.
+
+### Build
+
+- 26 new unit tests (298 in total).
+
 ## [2.0.3] - 2026-12-02 (Hygiene)
 
 A hygiene release with code and build cleanup and no new features.
@@ -112,7 +141,8 @@ This release needs backend v1.3.0 or newer.
 - Taps and actions no longer write their contents or destinations to the device log.
 - The client no longer contains or needs a TMDB API key.
 
-[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.3...development
+[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.1.0...development
+[2.1.0]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/AmmarAlGhifary/cinestream-sdui/releases/tag/v2.0.1
