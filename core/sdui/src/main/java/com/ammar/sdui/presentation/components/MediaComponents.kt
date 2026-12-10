@@ -42,6 +42,7 @@ import com.ammar.sdui.domain.model.SduiMovieCard
 import com.ammar.sdui.domain.model.SduiMovieCarousel
 import com.ammar.sdui.domain.model.SduiText
 import com.ammar.sdui.domain.model.SduiToolbarTitle
+import io.github.ammaralghifary.blueprint.defaults.SduiText as StockText
 import io.github.ammaralghifary.blueprint.render.SduiScope
 
 @Composable
@@ -183,7 +184,11 @@ private fun Poster(url: String?, modifier: Modifier) {
 }
 
 @Composable
-fun SdUiTextComponent(model: SduiText, modifier: Modifier) {
+fun SdUiTextComponent(model: SduiText, modifier: Modifier, scope: SduiScope) {
+    if (model.v1Text == null) {
+        StockComponent(StockText(model.textContent, model.style, model.maxLines, model.align), modifier, scope)
+        return
+    }
     Text(
         text = model.textContent,
         modifier = modifier.padding(start = 10.dp),

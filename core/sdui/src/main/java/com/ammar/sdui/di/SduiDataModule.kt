@@ -1,6 +1,7 @@
 package com.ammar.sdui.di
 
 import com.ammar.sdui.data.repository.ActionRepositoryImpl
+import com.ammar.sdui.data.repository.SduiApiExecutorImpl
 import com.ammar.sdui.data.repository.SduiRepositoryImpl
 import com.ammar.sdui.domain.repository.ActionRepository
 import com.ammar.sdui.domain.repository.SduiRepository
@@ -11,6 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.ammaralghifary.blueprint.Blueprint
+import io.github.ammaralghifary.blueprint.actions.SduiApiExecutor
 import javax.inject.Singleton
 
 @Module
@@ -28,6 +30,12 @@ abstract class SduiDataModule {
     abstract fun bindActionRepository(
         impl: ActionRepositoryImpl
     ): ActionRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSduiApiExecutor(
+        impl: SduiApiExecutorImpl
+    ): SduiApiExecutor
 
     companion object {
         @Provides

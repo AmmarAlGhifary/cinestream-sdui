@@ -104,6 +104,7 @@ fun SearchScreen(
                         SduiScreenRenderer(
                             component = state.screen.content,
                             modifier = Modifier.fillMaxSize(),
+                            schemaVersion = state.screen.version,
                             onAction = { action ->
                                 if (action is NavigateAction && action.destination == "movie_detail_screen") {
                                     action.params.get("movie_id")?.let { onNavigateToDetail(it) }

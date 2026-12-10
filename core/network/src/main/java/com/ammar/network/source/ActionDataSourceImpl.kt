@@ -13,45 +13,51 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
-import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 internal class ActionDataSourceImpl(
     client: OkHttpClient,
     private val baseUrl: HttpUrl
-) : ActionDataSource {
+) : ActionDataSource, SduiCallDataSource {
 
     private val client = client.withoutRedirects()
 
     override suspend fun send(method: String, endpoint: String, body: JsonObject?): Result<String> = apiResult {
-        val verb = method.uppercase()
-        // The endpoint comes from the server. It may only name an API path on our own backend.
-        val url = baseUrl.resolve(endpoint)?.takeIf { it.isSameOrigin(baseUrl) && it.isActionEndpoint() }
-        if (url == null || verb !in METHODS) {
-            Result.failure(AppError.InvalidRequest())
-        } else {
-            val payload = if (verb == "GET") null else body?.toString().orEmpty().toRequestBody(JSON)
-            execute(Request.Builder().url(url).method(verb, payload).build())
+        exchange(request(method, endpoint, body)) { response ->
+            if (response.isSuccessful) Result.success(response.body?.string().orEmpty())
+            else Result.failure(
+                HttpErrorParser.parse(response.code, response.headers, response.body).also(::logHttpError)
+            )
         }
     }
 
-    private suspend fun execute(request: Request): Result<String> = suspendCancellableCoroutine { continuation ->
+    override suspend fun call(method: String, endpoint: String, body: JsonObject?): ServerAnswer =
+        exchange(request(method, endpoint, body)) { response ->
+            ServerAnswer(response.code, response.headers.toMultimap(), response.body?.string().orEmpty())
+        }
+
+    /** The endpoint comes from the server. It may only name an API path on our own backend. */
+    private fun request(method: String, endpoint: String, body: JsonObject?): Request {
+        val verb = method.uppercase()
+        val url = baseUrl.resolve(endpoint)?.takeIf { it.isSameOrigin(baseUrl) && it.isActionEndpoint() }
+        if (url == null || verb !in METHODS) throw AppError.InvalidRequest()
+        val payload = if (verb == "GET") null else body?.toString().orEmpty().toRequestBody(JSON)
+        return Request.Builder().url(url).method(verb, payload).build()
+    }
+
+    private suspend fun <T> exchange(
+        request: Request,
+        read: (Response) -> T
+    ): T = suspendCancellableCoroutine { continuation ->
         val call = client.newCall(request)
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                continuation.resume(Result.failure(e))
+                continuation.resumeWithException(e)
             }
 
             override fun onResponse(call: Call, response: Response) {
-                val result = runCatching {
-                    response.use {
-                        if (it.isSuccessful) Result.success(it.body?.string().orEmpty())
-                        else Result.failure(
-                            HttpErrorParser.parse(it.code, it.headers, it.body).also(::logHttpError)
-                        )
-                    }
-                }.getOrElse { Result.failure(it) }
-                continuation.resume(result)
+                continuation.resumeWith(runCatching { response.use(read) })
             }
         })
     }

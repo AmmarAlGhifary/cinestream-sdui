@@ -89,6 +89,10 @@ fun SduiAppBarComponent(model: SduiAppBar, modifier: Modifier, scope: SduiScope)
 
 @Composable
 fun SduiColumnComponent(model: SduiColumn, modifier: Modifier, scope: SduiScope) {
+    if (LocalSduiSchema.current >= 2 || model.arrangement != null || model.scrollable) {
+        StockLikeColumn(model, modifier, scope)
+        return
+    }
     val scrolling = if (LocalInVerticalScroll.current) Modifier else Modifier.verticalScroll(rememberScrollState())
     Column(
         modifier = modifier
@@ -97,6 +101,41 @@ fun SduiColumnComponent(model: SduiColumn, modifier: Modifier, scope: SduiScope)
     ) {
         CompositionLocalProvider(LocalInVerticalScroll provides true) {
             scope.RenderAll(model.children)
+        }
+    }
+}
+
+/**
+ * A schema 2 column, laid out as Blueprint's own: it scrolls only when asked to. Blueprint's renderer
+ * cannot draw it here, because the children are decoded with, and registered in, CineStream's registry.
+ */
+@Composable
+private fun StockLikeColumn(model: SduiColumn, modifier: Modifier, scope: SduiScope) {
+    val inScroll = LocalInVerticalScroll.current
+    val scrolls = model.scrollable && !inScroll
+    val base = if (scrolls) modifier.verticalScroll(rememberScrollState()) else modifier
+    Column(
+        modifier = base,
+        verticalArrangement = when (model.arrangement) {
+            "center" -> Arrangement.Center
+            "end" -> Arrangement.Bottom
+            "space_between" -> Arrangement.SpaceBetween
+            "space_around" -> Arrangement.SpaceAround
+            "space_evenly" -> Arrangement.SpaceEvenly
+            else -> Arrangement.Top
+        }
+    ) {
+        CompositionLocalProvider(LocalInVerticalScroll provides (inScroll || scrolls)) {
+            scope.RenderAll(model.children) { child ->
+                var childModifier: Modifier = Modifier
+                child.modifier?.weight?.takeIf { it > 0f }?.let { childModifier = childModifier.weight(it) }
+                when (child.modifier?.alignment) {
+                    "start" -> childModifier = childModifier.align(Alignment.Start)
+                    "center" -> childModifier = childModifier.align(Alignment.CenterHorizontally)
+                    "end" -> childModifier = childModifier.align(Alignment.End)
+                }
+                childModifier
+            }
         }
     }
 }
