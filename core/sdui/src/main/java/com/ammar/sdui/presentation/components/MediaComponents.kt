@@ -186,7 +186,8 @@ private fun Poster(url: String?, modifier: Modifier) {
 @Composable
 fun SdUiTextComponent(model: SduiText, modifier: Modifier, scope: SduiScope) {
     if (model.v1Text == null) {
-        StockComponent(StockText(model.textContent, model.style, model.maxLines, model.align), modifier, scope)
+        val stock = StockText(model.textContent, model.style, model.maxLines, model.align, model.modifier.typography())
+        StockComponent(stock, modifier, scope)
         return
     }
     Text(

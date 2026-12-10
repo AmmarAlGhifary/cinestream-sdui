@@ -44,7 +44,8 @@ fun SduiButtonComponent(
     scope: SduiScope
 ) {
     if (model.variant != null || LocalSduiSchema.current >= 2) {
-        StockComponent(StockButton(model.text, model.action, model.variant), modifier, scope)
+        val stock = StockButton(model.text, model.action, model.variant, model.modifier.typography())
+        StockComponent(stock, modifier, scope)
         return
     }
     Button(

@@ -4,6 +4,13 @@ import android.app.Application
 import android.provider.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -253,6 +260,43 @@ class SchemaTwoRenderingTest {
         val old = compose.onNodeWithText("old shape").getUnclippedBoundsInRoot()
         val new = compose.onNodeWithText("new shape").getUnclippedBoundsInRoot()
         assertEquals(10f, (old.left - new.left).value, 0.5f)
+    }
+
+    private fun styleOf(text: String): TextStyle {
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single().layoutInput.style
+    }
+
+    @Test
+    fun `typography hints style schema 2 text and button labels`() {
+        val hints = """"modifier":{"font_size":22,"font_weight":700,"text_color":"@secondary"}"""
+        render(
+            """{"version":2,"body":{"type":"column","children":[
+              {"type":"text","text":"Title","style":"title",$hints},
+              {"type":"button","variant":"text","text":"See All",$hints},
+              {"type":"button","text":"View Details",$hints}]}}"""
+        )
+
+        for (text in listOf("Title", "See All", "View Details")) {
+            val style = styleOf(text)
+            assertEquals(text, FontWeight.Bold, style.fontWeight)
+            assertEquals(text, 22.sp, style.fontSize)
+            assertEquals(text, Color(0xB3FFFFFF), style.color)
+        }
+    }
+
+    @Test
+    fun `a schema 1 text takes no typography hints, as before`() {
+        render(
+            """{"version":1,"body":{"type":"column","children":[
+              {"type":"text","text_content":"plain","modifier":{"font_weight":700,"text_color":"@primary"}}]}}"""
+        )
+
+        val style = styleOf("plain")
+        assertEquals(FontWeight.Normal, style.fontWeight)
+        assertTrue(style.color != Color(0xFFE50914))
     }
 
     @Test
