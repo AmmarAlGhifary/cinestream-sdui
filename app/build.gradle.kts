@@ -8,8 +8,8 @@ plugins {
     alias(libs.plugins.google.dagger.hilt)
 }
 
-// Release signing. The values come from one properties file outside the repository (see "Release
-// signing" in README.md). Passwords must never be logged or put into an error message.
+// Release signing. The values come from one properties file outside the repository (see "Releases"
+// in README.md). Passwords must never be logged or put into an error message.
 fun fileFromPath(path: String, relativeTo: File): File {
     val expanded =
         if (path.startsWith("~/")) System.getProperty("user.home") + path.removePrefix("~") else path
