@@ -16,11 +16,19 @@ import com.ammar.sdui.presentation.LocalSduiHost
 import com.ammar.sdui.presentation.SduiHost
 import com.ammar.sdui.presentation.SduiScreenRenderer
 import com.ammar.sdui.presentation.registry.CineStreamBlueprint
+import com.ammar.sdui.presentation.registry.CineStreamRegistry
+import io.github.ammaralghifary.blueprint.Blueprint
 import io.github.ammaralghifary.blueprint.actions.SduiApiExecutor
 import io.github.ammaralghifary.blueprint.actions.SduiApiResponse
+import io.github.ammaralghifary.blueprint.defaults.LocalSduiShowNavigationIcon
 import io.github.ammaralghifary.blueprint.model.NavigateAction
 import io.github.ammaralghifary.blueprint.model.SduiAction
+import io.github.ammaralghifary.blueprint.model.SduiComponent
+import io.github.ammaralghifary.blueprint.model.SduiModifier
+import io.github.ammaralghifary.blueprint.registry.sduiRegistry
+import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -120,6 +128,37 @@ class SchemaTwoRenderingTest {
         compose.onNodeWithText("Fight Club").assertIsDisplayed()
     }
 
+    private fun shownNavigationIcon(navigationMode: Int): Boolean {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        Settings.Secure.putInt(context.contentResolver, "navigation_mode", navigationMode)
+        var shown: Boolean? = null
+        val blueprint = Blueprint(
+            sduiRegistry {
+                include(CineStreamRegistry)
+                component("probe", Probe::class, Probe.serializer()) { _, _, _ ->
+                    shown = LocalSduiShowNavigationIcon.current
+                }
+            }
+        )
+        val decoded = blueprint.decodeScreen(
+            """{"version":2,"top_bar":{"type":"top_bar","title":{"type":"probe"}},"body":{"type":"column"}}"""
+        )
+        compose.setContent {
+            CompositionLocalProvider(LocalSduiBlueprint provides blueprint) { SduiScreenRenderer(decoded) }
+        }
+        compose.waitForIdle()
+        return shown!!
+    }
+
+    @Test
+    fun `gesture navigation turns the navigation icon off`() = assertFalse(shownNavigationIcon(2))
+
+    @Test
+    fun `three button navigation keeps the navigation icon`() = assertTrue(shownNavigationIcon(0))
+
+    @Serializable
+    data class Probe(override val modifier: SduiModifier? = null) : SduiComponent
+
     @Test
     fun `an api_call patches the heart in the top bar`() {
         answer = SduiApiResponse(
@@ -201,6 +240,19 @@ class SchemaTwoRenderingTest {
         tap("Add to favorites")
 
         compose.onNodeWithText("Retry").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a schema 1 text keeps its inset, unlike a stock one`() {
+        render(
+            """{"version":2,"body":{"type":"column","children":[
+              {"type":"text","text_content":"old shape"},
+              {"type":"text","text":"new shape"}]}}"""
+        )
+
+        val old = compose.onNodeWithText("old shape").getUnclippedBoundsInRoot()
+        val new = compose.onNodeWithText("new shape").getUnclippedBoundsInRoot()
+        assertEquals(10f, (old.left - new.left).value, 0.5f)
     }
 
     @Test
