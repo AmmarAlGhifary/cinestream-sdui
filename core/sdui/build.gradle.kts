@@ -61,8 +61,14 @@ dependencies {
 
     // Blueprint types (SduiScreen, SduiAction, NavigateAction) are part of this module's API.
     api(libs.blueprint.core)
+    // The app root provides the SduiApiExecutor.
+    api(libs.blueprint.actions)
+    implementation(libs.blueprint.defaults)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(libs.coil.compose)
+    // The stock components load images with Coil 3.
+    implementation(libs.coil3.compose)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

@@ -44,7 +44,7 @@ private fun SduiIconButton.showingFavorite(isFavorite: Boolean): SduiIconButton?
     val action = action as? ApiAction ?: return null
     val body = action.body.orEmpty() + ("favorite" to JsonPrimitive(!isFavorite))
     return copy(
-        iconName = if (isFavorite) "favorite" else "favorite_border",
+        v1Icon = if (isFavorite) "favorite" else "favorite_border",
         action = action.copy(body = JsonObject(body))
     )
 }

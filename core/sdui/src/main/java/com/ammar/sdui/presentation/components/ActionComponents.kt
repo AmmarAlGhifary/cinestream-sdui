@@ -32,6 +32,8 @@ import com.ammar.sdui.domain.model.SduiSectionHeader
 import com.ammar.sdui.domain.model.SduiSectionHeaderDetail
 import com.ammar.sdui.domain.model.SduiText
 import com.ammar.sdui.domain.model.SduiTextButton
+import io.github.ammaralghifary.blueprint.defaults.SduiButton as StockButton
+import io.github.ammaralghifary.blueprint.defaults.SduiIconButton as StockIconButton
 import io.github.ammaralghifary.blueprint.render.SduiScope
 
 
@@ -41,6 +43,10 @@ fun SduiButtonComponent(
     modifier: Modifier,
     scope: SduiScope
 ) {
+    if (model.variant != null || LocalSduiSchema.current >= 2) {
+        StockComponent(StockButton(model.text, model.action, model.variant), modifier, scope)
+        return
+    }
     Button(
         onClick = { model.action?.let(scope::dispatch) },
         modifier = modifier,
@@ -73,6 +79,11 @@ fun SduiIconButtonComponent(
     modifier: Modifier,
     scope: SduiScope
 ) {
+    if (model.v1Icon == null) {
+        val stock = StockIconButton(model.iconName, model.contentDescription.orEmpty(), model.action, model.tint)
+        StockComponent(stock, modifier, scope)
+        return
+    }
     val imageVector = when (model.iconName) {
         "arrow_back" -> Icons.AutoMirrored.Filled.ArrowBack
         "search" -> Icons.Default.Search
