@@ -27,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 /** A schema 2 screen: Blueprint's stock shapes, a root top_bar, `navigate` and `api_call`. */
 @RunWith(RobolectricTestRunner::class)
@@ -39,12 +40,14 @@ class SchemaTwoRenderingTest {
     private val actions = mutableListOf<SduiAction>()
     private val calls = mutableListOf<String>()
     private var answer = SduiApiResponse(200, body = "")
+    private var thrown: Exception? = null
     private var signOuts = 0
     private var signIns = 0
 
     private val host = SduiHost(
         executor = SduiApiExecutor { action ->
             calls += "${action.method} ${action.endpoint} ${action.body}"
+            thrown?.let { throw it }
             answer
         },
         signOut = { signOuts++ },
@@ -175,6 +178,29 @@ class SchemaTwoRenderingTest {
 
         assertEquals(2, calls.size)
         assertEquals(0, signOuts)
+    }
+
+    @Test
+    fun `a call that gets no answer is shown and can be retried`() {
+        thrown = IOException("offline")
+        render()
+        tap("Add to favorites")
+
+        compose.onNodeWithText("Retry").performClick()
+        compose.waitForIdle()
+
+        assertEquals(2, calls.size)
+        assertEquals(0, signOuts)
+    }
+
+    @Test
+    fun `a fault that is not the call's is only logged`() {
+        thrown = IllegalStateException("bug")
+        render()
+
+        tap("Add to favorites")
+
+        compose.onNodeWithText("Retry").assertDoesNotExist()
     }
 
     @Test

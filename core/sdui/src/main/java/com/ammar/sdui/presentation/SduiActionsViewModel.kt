@@ -8,12 +8,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ammar.network.error.AppError
 import com.ammar.network.error.httpError
+import com.ammar.network.error.toAppError
 import io.github.ammaralghifary.blueprint.Blueprint
 import io.github.ammaralghifary.blueprint.actions.ActionResult
 import io.github.ammaralghifary.blueprint.actions.SduiActionController
 import io.github.ammaralghifary.blueprint.actions.SduiActionHandler
 import io.github.ammaralghifary.blueprint.model.ActionEvent
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 private const val TAG = "CineStreamActions"
 
@@ -61,7 +63,11 @@ internal class SduiActionsViewModel : ViewModel() {
             },
             // Node ids and messages are server text, so neither is logged.
             onPatchRejected = { _, reason -> Log.w(TAG, "Patch rejected: $reason") },
-            onHandlerError = { _, e -> Log.w(TAG, "api_call failed: ${e.javaClass.simpleName}") }
+            onHandlerError = { event, e ->
+                Log.w(TAG, "api_call failed: ${e.javaClass.simpleName}")
+                // No answer is a failure the user has to hear about, as it is for an api_action.
+                if (e is IOException || e is AppError) failure = ApiFailure(e.toAppError(), event)
+            }
         )
     }
 }
