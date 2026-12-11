@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Every build, release included, asks the backend for v2 (stock Blueprint) screens. `-PSDUI_V2=false` gets v1 in a debug build.
+
 ## [2.1.0] - 2026-12-10
 
 The first step of moving CineStream onto Blueprint's stock components. Screens look and behave as before.
