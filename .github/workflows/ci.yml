@@ -20,6 +20,11 @@ jobs:
     name: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # The Android jar of the one SDK the tests use (@Config(sdk = [34])), as
+      # named by the Robolectric version in gradle/libs.versions.toml. Update it
+      # with Robolectric or with that SDK.
+      ANDROID_ALL: 14-robolectric-10818077-i7
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -37,8 +42,73 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/development' }}
 
+      # Robolectric downloads the Android jar it tests against from Maven Central
+      # while the tests run, and a failed download fails the test class. Keep
+      # the jar between runs, and fetch it with retries when it is not there.
+      - name: Robolectric version
+        id: robolectric
+        run: |
+          version=$(sed -n 's/^robolectric = .*version = "\([^"]*\)".*/\1/p' gradle/libs.versions.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Robolectric jars
+        id: robolectric-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}-${{ env.ANDROID_ALL }}
+          restore-keys: robolectric-${{ runner.os }}-
+
+      - name: Fetch Robolectric Android jar
+        id: robolectric-fetch
+        # If this fails, Robolectric still tries its own download.
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          artifact="org/robolectric/android-all-instrumented/$ANDROID_ALL"
+          name="android-all-instrumented-$ANDROID_ALL"
+          dir="$HOME/.m2/repository/$artifact"
+          if [ -f "$dir/$name.jar" ] && [ -f "$dir/$name.pom" ]; then
+            echo "Already present: $name.jar"
+            exit 0
+          fi
+          mkdir -p "$dir"
+          # A stalled transfer counts as a failure too, so that it is retried.
+          curl_opts=(-fsSL --retry 4 --retry-all-errors --retry-delay 5
+            --connect-timeout 20 --speed-limit 50000 --speed-time 30)
+          fetch() {
+            for repo in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+              echo "Downloading $1 from $repo"
+              if curl "${curl_opts[@]}" -o "$dir/$1.part" "$repo/$artifact/$1" &&
+                curl "${curl_opts[@]}" -o "$dir/$1.sha1" "$repo/$artifact/$1.sha1" &&
+                [ "$(sha1sum "$dir/$1.part" | cut -c1-40)" = "$(cut -c1-40 "$dir/$1.sha1")" ]; then
+                mv "$dir/$1.part" "$dir/$1"
+                rm "$dir/$1.sha1"
+                return 0
+              fi
+              rm -f "$dir/$1.part" "$dir/$1.sha1"
+            done
+            return 1
+          }
+          fetch "$name.pom"
+          fetch "$name.jar"
+
       - name: Build and unit test
         run: ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug --continue --stacktrace
+
+      # Saved after the tests, so that it also holds any jar they fetched
+      # themselves. Like the Gradle cache, only development writes it.
+      - name: Save Robolectric jars
+        if: >-
+          always() && github.ref == 'refs/heads/development' &&
+          steps.robolectric-fetch.outcome == 'success' &&
+          steps.robolectric-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
 
       - name: Upload test reports
         if: failure()
