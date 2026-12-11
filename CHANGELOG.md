@@ -6,15 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-11
+
+CineStream now runs fully on Blueprint's stock components: all builds request schema 2 screens, and CineStream's own schema 1 components are removed (`share_action` stays custom). **Breaking:** the app no longer reads schema 1 responses, and older app versions will show an "Update required" screen once the backend drops schema 1.
+
 ### Changed
 
-- Every build, release included, asks the backend for v2 (stock Blueprint) screens.
+- Every build, release included, asks the backend for schema 2 (stock Blueprint) screens with `X-SDUI-Schema: 2` and `X-Blueprint-Version`.
+- A "movie not found" error from `api_call` offers Close instead of Go back.
+- The account avatar is disk-cached by the stock image.
 
 ### Removed
 
-- CineStream's own v1 components, models and `api_action`: screens are drawn by Blueprint's stock components and actions, plus `share_action`.
+- CineStream's own schema 1 components, models and `api_action`: screens are drawn by Blueprint's stock components and actions, plus `share_action`. Favorites go through `api_call`.
 - The `SDUI_V2` build flag.
 - Coil 2; images load with Coil 3.
+
+### Build
+
+- All ProGuard rules live in `app/proguard-rules.pro`; the empty per-module files are removed.
 
 ## [2.1.0] - 2026-12-10
 
@@ -151,7 +161,8 @@ This release needs backend v1.3.0 or newer.
 - Taps and actions no longer write their contents or destinations to the device log.
 - The client no longer contains or needs a TMDB API key.
 
-[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.1.0...development
+[Unreleased]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.2.0...development
+[2.2.0]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/AmmarAlGhifary/cinestream-sdui/compare/v2.0.1...v2.0.2
