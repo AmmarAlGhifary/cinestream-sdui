@@ -23,11 +23,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ammar.designsystems.CinestreamTheme
 import com.ammar.designsystems.ErrorDialog
-import com.ammar.sdui.domain.model.RouteAction
-import com.ammar.sdui.domain.model.SduiScaffold
 import com.ammar.sdui.domain.model.SduiToolbarSlot
 import com.ammar.sdui.domain.model.ShareAction
-import com.ammar.sdui.presentation.components.LocalSduiSchema
 import com.ammar.sdui.presentation.components.rememberGestureNavigation
 import com.ammar.sdui.presentation.error.errorDialogModel
 import io.github.ammaralghifary.blueprint.Blueprint
@@ -70,48 +67,37 @@ fun SduiScreenRenderer(
     onAction: (SduiAction) -> Unit = {}
 ) {
     CompositionLocalProvider(LocalToolbarTrailing provides toolbarTrailing) {
-        SduiEnvironment(screen, screen.version, onAction) { dispatch, onEvent ->
+        SduiEnvironment(screen, onAction) { dispatch, onEvent ->
             val blueprint = LocalSduiBlueprint.current
-            val topBar = screen.topBar
-            if (topBar == null && (screen.version ?: 1) < 2) {
-                BlueprintRenderer(screen.body, blueprint, modifier, onEvent, dispatch)
-            } else {
-                // A schema 2 body is not a screen_scaffold, so the background, the text colour and
-                // the system bar insets come from here.
-                Scaffold(
-                    modifier = modifier,
-                    topBar = {
-                        if (topBar != null) {
-                            CompositionLocalProvider(
-                                LocalSduiShowNavigationIcon provides !rememberGestureNavigation()
-                            ) {
-                                BlueprintRenderer(withToolbarSlot(topBar), blueprint, Modifier, onEvent, dispatch)
-                            }
+            // The background, the text colour and the system bar insets come from here.
+            Scaffold(
+                modifier = modifier,
+                topBar = {
+                    screen.topBar?.let { topBar ->
+                        CompositionLocalProvider(
+                            LocalSduiShowNavigationIcon provides !rememberGestureNavigation()
+                        ) {
+                            BlueprintRenderer(withToolbarSlot(topBar), blueprint, Modifier, onEvent, dispatch)
                         }
                     }
-                ) { padding ->
-                    Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                        BlueprintRenderer(screen.body, blueprint, Modifier, onEvent, dispatch)
-                    }
+                }
+            ) { padding ->
+                Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+                    BlueprintRenderer(screen.body, blueprint, Modifier, onEvent, dispatch)
                 }
             }
         }
     }
 }
 
-/**
- * Renders one subtree, e.g. a screen body without its scaffold.
- *
- * @param schemaVersion the `version` of the screen the subtree came from.
- */
+/** Renders one subtree, e.g. a screen body for a host that draws its own chrome (search). */
 @Composable
 fun SduiScreenRenderer(
     component: SduiComponent,
     modifier: Modifier = Modifier,
-    schemaVersion: Int? = null,
     onAction: (SduiAction) -> Unit = {}
 ) {
-    SduiEnvironment(component, schemaVersion, onAction) { dispatch, onEvent ->
+    SduiEnvironment(component, onAction) { dispatch, onEvent ->
         BlueprintRenderer(component, LocalSduiBlueprint.current, modifier, onEvent, dispatch)
     }
 }
@@ -120,7 +106,6 @@ fun SduiScreenRenderer(
 @Composable
 private fun SduiEnvironment(
     tree: Any,
-    schemaVersion: Int?,
     onAction: (SduiAction) -> Unit,
     content: @Composable (onAction: (SduiAction) -> Unit, onActionEvent: (ActionEvent) -> Unit) -> Unit
 ) {
@@ -129,10 +114,8 @@ private fun SduiEnvironment(
             val host = LocalSduiHost.current
             val actions = viewModel { SduiActionsViewModel() }
             val controller = actions.controllerFor(tree, host, LocalSduiBlueprint.current)
-            CompositionLocalProvider(LocalSduiSchema provides (schemaVersion ?: 1)) {
-                ProvideSduiActions(controller) {
-                    content(handlingBack(onAction), controller::onActionEvent)
-                }
+            ProvideSduiActions(controller) {
+                content(handlingBack(onAction), controller::onActionEvent)
             }
             actions.failure?.let { failure ->
                 ErrorDialog(
@@ -155,7 +138,7 @@ private fun SduiEnvironment(
 private fun withToolbarSlot(topBar: SduiComponent): SduiComponent =
     if (topBar is SduiTopBar) topBar.copy(actions = topBar.actions + SduiToolbarSlot()) else topBar
 
-/** A navigation_action to this destination means "go back"; every screen treats it alike. */
+/** A navigate to this destination means "go back"; every screen treats it alike. */
 private const val BACK = "back"
 
 /** The most of a shared text that is passed on. */
@@ -173,8 +156,7 @@ private fun handlingBack(onAction: (SduiAction) -> Unit): (SduiAction) -> Unit {
     // Set when a share sheet has been asked for, until the app is in front again after it.
     val sharing = remember { AtomicBoolean(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { sharing.set(false) }
-    return { sent ->
-        val action = if (sent is RouteAction) NavigateAction(sent.destination, sent.params) else sent
+    return { action ->
         // Not while the screen is already leaving: a second tap would act on the one underneath.
         val resumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
         when {
@@ -215,7 +197,3 @@ private fun Context.findActivity(): Activity? {
     }
     return null
 }
-
-/** The screen's body without the toolbar scaffold, for hosts that draw their own chrome (e.g. search). */
-val SduiScreen.content: SduiComponent
-    get() = (body as? SduiScaffold)?.body ?: body

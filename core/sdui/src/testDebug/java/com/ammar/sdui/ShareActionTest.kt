@@ -45,10 +45,10 @@ class ShareActionTest {
     private fun render(content: String, owner: LifecycleOwner? = null) {
         val blueprint = CineStreamBlueprint.instance
         val json = """{"type":"column","children":[
-            {"type":"icon_button","icon_name":"share",
+            {"type":"icon_button","icon":"share","content_description":"share",
              "action":{"type":"share_action","content":${kotlinx.serialization.json.JsonPrimitive(content)}}},
-            {"type":"icon_button","icon_name":"search",
-             "action":{"type":"navigation_action","destination":"search"}}]}"""
+            {"type":"icon_button","icon":"search","content_description":"search",
+             "action":{"type":"navigate","destination":"search"}}]}"""
         val screen = blueprint.decodeScreen("""{"screen_id":"x","body":$json}""")
         compose.setContent {
             val body = @Composable { SduiScreenRenderer(screen, onAction = { actions += it }) }

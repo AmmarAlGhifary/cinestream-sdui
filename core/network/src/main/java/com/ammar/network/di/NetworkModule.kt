@@ -2,12 +2,11 @@ package com.ammar.network.di
 
 import com.ammar.cinestream.core.network.BuildConfig
 import com.ammar.network.session.SessionStore
-import com.ammar.network.source.ActionDataSource
-import com.ammar.network.source.ActionDataSourceImpl
 import com.ammar.network.source.ApiLoggingInterceptor
 import com.ammar.network.source.AuthInterceptor
 import com.ammar.network.source.SduiApiService
 import com.ammar.network.source.SduiCallDataSource
+import com.ammar.network.source.SduiCallDataSourceImpl
 import com.ammar.network.source.withSchemaHeaders
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
@@ -34,11 +33,6 @@ object NetworkModule {
             .addInterceptor(ApiLoggingInterceptor(enabled = BuildConfig.DEBUG))
             .build()
     }
-
-    @Provides
-    @Singleton
-    fun provideActionDataSource(okHttpClient: OkHttpClient): ActionDataSource =
-        ActionDataSourceImpl(okHttpClient, BuildConfig.BASE_URL.toHttpUrl())
 
     @Provides
     @Singleton
@@ -74,9 +68,9 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideSduiCallDataSource(okHttpClient: OkHttpClient): SduiCallDataSource =
-        ActionDataSourceImpl(okHttpClient.forSdui(), BuildConfig.BASE_URL.toHttpUrl())
+        SduiCallDataSourceImpl(okHttpClient.forSdui(), BuildConfig.BASE_URL.toHttpUrl())
 
     /** For screen loads and api_call, the requests whose answers depend on the schema. */
     private fun OkHttpClient.forSdui(): OkHttpClient =
-        withSchemaHeaders(BuildConfig.SDUI_V2, BuildConfig.BLUEPRINT_VERSION)
+        withSchemaHeaders(BuildConfig.BLUEPRINT_VERSION)
 }

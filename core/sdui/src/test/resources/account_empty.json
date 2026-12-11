@@ -1,0 +1,168 @@
+{
+  "screen_id": "account_screen",
+  "version": 2,
+  "top_bar": {
+    "type": "top_bar",
+    "id": "account_top_bar",
+    "title": {
+      "type": "text",
+      "id": "account_title",
+      "text": "Account",
+      "style": "headline",
+      "modifier": {
+        "font_weight": 700,
+        "text_color": "@on_background"
+      }
+    },
+    "navigation_icon": {
+      "type": "icon_button",
+      "id": "account_back",
+      "icon": "arrow_back",
+      "content_description": "Back",
+      "action": {
+        "type": "navigate",
+        "destination": "back"
+      }
+    },
+    "alignment": "start",
+    "background_color": "@background"
+  },
+  "body": {
+    "type": "column",
+    "id": "account",
+    "children": [
+      {
+        "type": "column",
+        "id": "profile",
+        "children": [
+          {
+            "type": "image",
+            "id": "profile_avatar",
+            "url": null,
+            "content_description": "Jane Placeholder",
+            "scale": "crop",
+            "shape": "circle",
+            "fallback": {
+              "text": "JP",
+              "color": "@primary"
+            },
+            "modifier": {
+              "width": {
+                "type": "exact",
+                "value": 96
+              },
+              "height": {
+                "type": "exact",
+                "value": 96
+              },
+              "alignment": "center"
+            }
+          },
+          {
+            "type": "spacer",
+            "id": "profile_gap",
+            "size": 12
+          },
+          {
+            "type": "text",
+            "id": "profile_username",
+            "text": "Jane Placeholder",
+            "style": "title",
+            "modifier": {
+              "alignment": "center"
+            }
+          }
+        ],
+        "modifier": {
+          "width": {
+            "type": "fill"
+          },
+          "padding": {
+            "all": 16
+          }
+        }
+      },
+      {
+        "type": "row",
+        "id": "favorite_movie_header",
+        "children": [
+          {
+            "type": "text",
+            "id": "favorite_movie_title",
+            "text": "Favorite movies",
+            "style": "title",
+            "modifier": {
+              "font_size": 22,
+              "font_weight": 700,
+              "text_color": "@on_background",
+              "weight": 1,
+              "alignment": "center",
+              "padding": {
+                "top": 5,
+                "start": 3
+              }
+            }
+          }
+        ],
+        "modifier": {
+          "width": {
+            "type": "fill"
+          }
+        }
+      },
+      {
+        "type": "text",
+        "id": "favorite_movie_empty",
+        "text": "No favorite movies yet",
+        "modifier": {
+          "padding": {
+            "horizontal": 16,
+            "vertical": 8
+          },
+          "text_color": "@on_surface_variant"
+        }
+      },
+      {
+        "type": "row",
+        "id": "favorite_tv_header",
+        "children": [
+          {
+            "type": "text",
+            "id": "favorite_tv_title",
+            "text": "Favorite TV shows",
+            "style": "title",
+            "modifier": {
+              "font_size": 22,
+              "font_weight": 700,
+              "text_color": "@on_background",
+              "weight": 1,
+              "alignment": "center",
+              "padding": {
+                "top": 5,
+                "start": 3
+              }
+            }
+          }
+        ],
+        "modifier": {
+          "width": {
+            "type": "fill"
+          }
+        }
+      },
+      {
+        "type": "text",
+        "id": "favorite_tv_empty",
+        "text": "No favorite TV shows yet",
+        "modifier": {
+          "padding": {
+            "horizontal": 16,
+            "vertical": 8
+          },
+          "text_color": "@on_surface_variant"
+        }
+      }
+    ],
+    "scrollable": true
+  }
+}

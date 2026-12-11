@@ -20,7 +20,6 @@ import com.ammar.listmovie.ui.ListMovieScreen
 import com.ammar.listmovie.viewmodel.ListMovieViewModel
 import com.ammar.network.error.AppError
 import com.ammar.sdui.domain.usecase.GetSduiScreenUseCase
-import com.ammar.sdui.domain.usecase.SendApiActionUseCase
 import com.ammar.sdui.presentation.LocalSduiBlueprint
 import com.ammar.sdui.presentation.registry.CineStreamBlueprint
 import com.ammar.search.ui.SearchScreen
@@ -44,7 +43,7 @@ class ErrorDialogScreensTest {
     val compose = createComposeRule()
 
     private val content = screen(
-        """{"type":"column","children":[{"type":"text","text_content":"loaded content"}]}"""
+        """{"type":"column","scrollable":true,"modifier":{"width":{"type":"fill"},"height":{"type":"fill"}},"children":[{"type":"text","text":"loaded content"}]}"""
     )
 
     private fun failed(error: AppError): Result<SduiScreen> = Result.failure(error)
@@ -79,7 +78,6 @@ class ErrorDialogScreensTest {
     private fun detail(repository: FakeRepository, movieId: String? = "42"): DetailViewModel {
         val viewModel = DetailViewModel(
             GetSduiScreenUseCase(repository),
-            SendApiActionUseCase(FakeActions()),
             sessions,
             SavedStateHandle(buildMap { movieId?.let { put("movie_id", it) } })
         )

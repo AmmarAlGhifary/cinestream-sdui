@@ -14,7 +14,6 @@ internal class SchemaHeadersInterceptor(private val blueprintVersion: String) : 
     )
 }
 
-/** This client, adding the schema headers when [enabled]. First, so the log shows them. */
-internal fun OkHttpClient.withSchemaHeaders(enabled: Boolean, blueprintVersion: String): OkHttpClient =
-    if (!enabled) this
-    else newBuilder().apply { interceptors().add(0, SchemaHeadersInterceptor(blueprintVersion)) }.build()
+/** This client, adding the schema headers. First, so the log shows them. */
+internal fun OkHttpClient.withSchemaHeaders(blueprintVersion: String): OkHttpClient =
+    newBuilder().apply { interceptors().add(0, SchemaHeadersInterceptor(blueprintVersion)) }.build()

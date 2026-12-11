@@ -21,7 +21,6 @@ import com.ammar.account.viewmodel.AccountViewModel
 import com.ammar.network.error.AppError
 import com.ammar.network.session.Account
 import com.ammar.network.session.SessionState
-import com.ammar.sdui.domain.model.SduiScaffold
 import com.ammar.sdui.domain.usecase.GetSduiScreenUseCase
 import com.ammar.sdui.presentation.LocalSduiBlueprint
 import com.ammar.sdui.presentation.registry.CineStreamBlueprint
@@ -43,14 +42,13 @@ class AccountScreenTest {
     val compose = createComposeRule()
 
     private fun account(favorite: String) = screen(
-        """{"type":"column","children":[
-           {"type":"profile_header","avatar_url":null,"username":"tester"},
-           {"type":"movie_card","movie_id":"550","poster_url":null,
-            "title":{"type":"text","text_content":"$favorite"},
-            "action":{"type":"navigation_action","destination":"movie_detail_screen","params":{"movie_id":"550"}}}]}""",
-        toolbar = """{"type":"app_bar","title":{"type":"toolbar_title","text_content":"Account"},
-            "navigation_icon":{"type":"icon_button","icon_name":"arrow_back",
-              "action":{"type":"navigation_action","destination":"back"}}}"""
+        """{"type":"column","scrollable":true,"modifier":{"width":{"type":"fill"},"height":{"type":"fill"}},"children":[
+           {"type":"text","text":"tester"},
+           {"type":"card","action":{"type":"navigate","destination":"movie_detail_screen","params":{"movie_id":"550"}},
+            "children":[{"type":"text","text":"$favorite"}]}]}""",
+        topBar = """{"type":"top_bar","title":{"type":"text","text":"Account"},
+            "navigation_icon":{"type":"icon_button","icon":"arrow_back","content_description":"Back",
+              "action":{"type":"navigate","destination":"back"}}}"""
     )
 
     private val repository = FakeRepository(account("Fight Club"))
@@ -165,7 +163,7 @@ class AccountScreenTest {
     @Test
     fun `signing out drops the screen and returns home`() {
         open()
-        assertTrue((viewModel.uiState.value as AccountUiState.Success).screen.body is SduiScaffold)
+        assertTrue(viewModel.uiState.value is AccountUiState.Success)
 
         run { sessions.signedOutElsewhere() }
 
