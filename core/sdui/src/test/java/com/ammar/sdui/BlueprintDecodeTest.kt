@@ -39,7 +39,9 @@ class BlueprintDecodeTest {
 
     @Test
     fun `every backend screen decodes without a single tolerated problem`() {
-        for (name in listOf("home.json", "detail.json", "list.json", "search.json")) {
+        for (name in listOf(
+            "home.json", "detail.json", "list.json", "search.json", "account_favorites.json", "account_empty.json"
+        )) {
             errors.clear()
             decode(fixture(name)).getOrThrow()
             assertEquals("$name: ${errors.map { "${it.kind} ${it.type}: ${it.message}" }}", emptyList<DecodeError>(), errors)
