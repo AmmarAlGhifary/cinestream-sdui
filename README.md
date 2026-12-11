@@ -25,9 +25,9 @@ builds the screen and returns JSON. The app draws whatever the JSON describes, s
 the backend without an app update.
 
 **Screen formats.** The backend serves two formats:
-- **v1**: CineStream's own components, sent to every app by default.
+- **v1**: CineStream's own components, sent to apps that do not ask for v2.
 - **v2**: stock Blueprint 0.7 components, sent only when the app asks with `X-SDUI-Schema: 2` and
-  `X-Blueprint-Version` 0.7.0 or newer.
+  `X-Blueprint-Version` 0.7.0 or newer. This app asks for it.
 
 Every screen response sends `Vary` on both headers and echoes the format served in `X-SDUI-Schema`.
 
@@ -50,7 +50,7 @@ backend, seen from the emulator) and `RELEASE_BASE_URL` (production). `-PBASE_UR
 
 Debug builds allow plain HTTP only to `10.0.2.2` and `localhost`; on a physical device, use
 `adb reverse tcp:3000 tcp:3000` with `-PBASE_URL=http://localhost:3000/`. Release builds require `https://`.
-`-PSDUI_V2=true` makes a debug build ask for v2 screens; release builds always get v1.
+Every build asks for v2 screens; `-PSDUI_V2=false` makes a debug build get v1.
 
 ## Tests
 
