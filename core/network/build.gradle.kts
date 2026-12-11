@@ -33,13 +33,10 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
-            // On, as in release builds. -PSDUI_V2=false asks for schema 1 screens instead.
-            buildConfigField("boolean", "SDUI_V2", "${findProperty("SDUI_V2") != "false"}")
         }
         release {
             isMinifyEnabled = false
             buildConfigField("String", "BASE_URL", "\"$releaseBaseUrl\"")
-            buildConfigField("boolean", "SDUI_V2", "true")
         }
     }
     testOptions {

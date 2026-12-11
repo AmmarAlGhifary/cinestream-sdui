@@ -68,8 +68,7 @@ fun DetailScreen(
                             onNavigateToList = onNavigateToList
                         )
                     })
-                val failure = state.actionFailure
-                (failure?.error ?: state.refreshError)?.let { error ->
+                state.refreshError?.let { error ->
                     // The loaded page stays usable, unless the movie itself is gone.
                     val model = errorDialogModel(
                         error,
@@ -78,7 +77,7 @@ fun DetailScreen(
                     )
                     ErrorDialog(
                         model = model,
-                        onRetry = { if (failure != null) viewModel.send(failure.action) else viewModel.reload() },
+                        onRetry = viewModel::reload,
                         onDismiss = if (model.secondaryAction == ErrorSecondaryAction.GO_BACK) leave
                         else viewModel::dismissError,
                         onSignIn = signIn

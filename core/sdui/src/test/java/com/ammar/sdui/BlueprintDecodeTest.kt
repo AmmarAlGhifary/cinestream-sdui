@@ -3,12 +3,9 @@ package com.ammar.sdui
 import com.ammar.network.error.AppError
 import com.ammar.network.source.NetworkDataSource
 import com.ammar.sdui.data.repository.SduiRepositoryImpl
-import com.ammar.sdui.domain.model.SduiAppBar
-import com.ammar.sdui.domain.model.SduiColumn
-import com.ammar.sdui.domain.model.SduiScaffold
-import com.ammar.sdui.presentation.content
 import com.ammar.sdui.presentation.registry.CineStreamRegistry
 import io.github.ammaralghifary.blueprint.Blueprint
+import io.github.ammaralghifary.blueprint.defaults.SduiColumn
 import io.github.ammaralghifary.blueprint.model.DecodeError
 import io.github.ammaralghifary.blueprint.model.DecodeErrorKind
 import io.github.ammaralghifary.blueprint.model.SduiScreen
@@ -44,35 +41,25 @@ class BlueprintDecodeTest {
     fun `every backend screen decodes without a single tolerated problem`() {
         for (name in listOf("home.json", "detail.json", "list.json", "search.json")) {
             errors.clear()
-            val screen = decode(fixture(name)).getOrThrow()
-            assertTrue("$name: body should be the scaffold", screen.body is SduiScaffold)
+            decode(fixture(name)).getOrThrow()
             assertEquals("$name: ${errors.map { "${it.kind} ${it.type}: ${it.message}" }}", emptyList<DecodeError>(), errors)
         }
     }
 
     @Test
-    fun `toolbar is folded into the scaffold and content skips it`() {
-        val screen = decode(fixture("home.json")).getOrThrow()
-        val scaffold = screen.body as SduiScaffold
-        assertEquals("home", screen.id)
-        assertTrue(scaffold.toolbar is SduiAppBar)
-        assertTrue(screen.content is SduiColumn)
-    }
-
-    @Test
     fun `an unknown node degrades alone and its siblings survive`() {
         val json = """
-            {"type":"screen","screen_id":"x","body":{"type":"column","children":[
-              {"type":"text","text_content":"kept"},
+            {"screen_id":"x","body":{"type":"column","children":[
+              {"type":"text","text":"kept"},
               {"type":"hologram","beam":true},
-              {"type":"movie_card","poster_url":"p"}
+              {"type":"button"}
             ]}}
         """.trimIndent()
-        val column = decode(json).getOrThrow().content as SduiColumn
+        val column = decode(json).getOrThrow().body as SduiColumn
 
         assertEquals(3, column.children.size)
         assertTrue(column.children[1] is UnknownComponent)   // unregistered type
-        assertTrue(column.children[2] is UnknownComponent)   // registered, but movie_id/title missing
+        assertTrue(column.children[2] is UnknownComponent)   // registered, but text missing
         assertEquals(2, errors.size)
     }
 
@@ -86,7 +73,7 @@ class BlueprintDecodeTest {
     @Test
     fun `an invalid body root fails the screen`() {
         val result = decode(
-            """{"type":"screen","screen_id":"movie_list_screen","body":{"type":"vertical_list","items":"oops"}}"""
+            """{"type":"screen","screen_id":"movie_list_screen","body":{"type":"list","children":"oops"}}"""
         )
         assertTrue(result.exceptionOrNull() is AppError.Parse)
         assertEquals(listOf(DecodeErrorKind.InvalidComponent), errors.map { it.kind })
@@ -100,19 +87,19 @@ class BlueprintDecodeTest {
     }
 
     @Test
-    fun `a broken toolbar degrades alone and is reported once`() {
+    fun `a broken top bar degrades alone and is reported once`() {
         val screen = decode(
-            """{"screen_id":"x","toolbar":{"type":"app_bar"},"body":{"type":"column","children":[]}}"""
+            """{"screen_id":"x","top_bar":{"type":"top_bar","actions":"oops"},"body":{"type":"column","children":[]}}"""
         ).getOrThrow()
-        assertTrue((screen.body as SduiScaffold).toolbar is UnknownComponent)
-        assertTrue(screen.content is SduiColumn)
+        assertTrue(screen.topBar is UnknownComponent)
+        assertTrue(screen.body is SduiColumn)
         assertEquals(listOf(DecodeErrorKind.InvalidComponent), errors.map { it.kind })
     }
 
     @Test
     fun `a payload at the depth limit still decodes`() {
         // The root is JSON level 1 and each column adds two, so the text node sits exactly on level 100.
-        val body = (1..49).fold("""{"type":"text","text_content":"deep"}""") { child, _ ->
+        val body = (1..49).fold("""{"type":"text","text":"deep"}""") { child, _ ->
             """{"type":"column","children":[$child]}"""
         }
         val result = decode("""{"screen_id":"x","body":$body}""")

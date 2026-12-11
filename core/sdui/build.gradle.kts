@@ -52,7 +52,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.core)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -66,7 +65,6 @@ dependencies {
     implementation(libs.blueprint.defaults)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.coil.compose)
     // The stock components load images with Coil 3.
     implementation(libs.coil3.compose)
 

@@ -8,7 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Every build, release included, asks the backend for v2 (stock Blueprint) screens. `-PSDUI_V2=false` gets v1 in a debug build.
+- Every build, release included, asks the backend for v2 (stock Blueprint) screens.
+
+### Removed
+
+- CineStream's own v1 components, models and `api_action`: screens are drawn by Blueprint's stock components and actions, plus `share_action`.
+- The `SDUI_V2` build flag.
+- Coil 2; images load with Coil 3.
 
 ## [2.1.0] - 2026-12-10
 

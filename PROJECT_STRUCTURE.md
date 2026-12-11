@@ -27,9 +27,10 @@ Features depend on `:core:sdui` and `:core:designsystems`; `:core:sdui` also exp
 ## Patterns
 
 - Screens are JSON from the backend, decoded by [Blueprint](https://github.com/AmmarAlGhifary/blueprint) with
-  `CineStreamRegistry` and drawn by `SduiScreenRenderer`. The repository folds `toolbar` and `body` into one
-  scaffold. A broken or unknown node inside the body degrades alone; an unreadable screen or body root is an error.
-- A server-sent `api_action` may only call a path under `/api/` on the backend, never a sign-in endpoint.
+  `CineStreamRegistry` (Blueprint's stock components and actions, and `share_action`) and drawn by
+  `SduiScreenRenderer`. A broken or unknown node inside the body degrades alone; an unreadable screen or body
+  root is an error.
+- A server-sent `api_call` may only call a path under `/api/` on the backend, never a sign-in endpoint.
 - Each feature has its own ViewModel and UiState, and reacts when the user signs in or out.
 - Failures become an `AppError`; `ErrorMapper` chooses the text and whether to retry, and `ErrorDialog` shows it.
 - The session is stored encrypted with an Android Keystore key and left out of backups and device transfer.

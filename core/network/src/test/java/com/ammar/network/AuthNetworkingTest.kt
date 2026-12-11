@@ -2,11 +2,14 @@ package com.ammar.network
 
 import com.ammar.network.di.NetworkModule
 import com.ammar.network.error.AppError
+import com.ammar.network.error.httpError
+import com.ammar.network.error.toAppError
 import com.ammar.network.session.SessionState
-import com.ammar.network.source.ActionDataSourceImpl
+import com.ammar.network.source.SduiCallDataSourceImpl
 import com.ammar.network.source.ApiLoggingInterceptor
 import com.ammar.network.source.AuthInterceptor
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
@@ -39,7 +42,7 @@ class AuthNetworkingTest {
         .addInterceptor(ApiLoggingInterceptor(enabled = true, logger = { log += it }))
         .build()
 
-    private val actions = ActionDataSourceImpl(client, backend.url("/"))
+    private val actions = SduiCallDataSourceImpl(client, backend.url("/"))
 
     @After
     fun tearDown() {
@@ -107,7 +110,7 @@ class AuthNetworkingTest {
     fun `a session-expired answer clears the session and keeps its body`() = runBlocking {
         backend.enqueue(expired("SESSION_EXPIRED"))
 
-        val error = actions.send("POST", "/api/favorite", null).exceptionOrNull() as AppError.Http
+        val error = send("POST", "/api/favorite", null).exceptionOrNull() as AppError.Http
 
         assertEquals("SESSION_EXPIRED", error.serverCode)
         assertFalse(isSignedIn())
@@ -190,7 +193,7 @@ class AuthNetworkingTest {
             put("favorite", true)
         }
 
-        val answer = actions.send("post", "/api/favorite", body)
+        val answer = send("post", "/api/favorite", body)
 
         assertEquals("""{"is_favorite":true}""", answer.getOrThrow())
         val request = backend.takeRequest()
@@ -213,7 +216,7 @@ class AuthNetworkingTest {
             "POST" to "//example.org/api/favorite",
             "TRACE" to "/api/favorite"
         )) {
-            val error = actions.send(method, endpoint, null).exceptionOrNull()
+            val error = send(method, endpoint, null).exceptionOrNull()
             assertTrue("$method $endpoint", error is AppError.InvalidRequest)
         }
         assertEquals(0, backend.requestCount)
@@ -228,7 +231,7 @@ class AuthNetworkingTest {
             )
             elsewhere.enqueue(MockResponse().setBody("""{"is_favorite":true}"""))
 
-            val error = actions.send("POST", "/api/favorite", null).exceptionOrNull() as AppError.Http
+            val error = send("POST", "/api/favorite", null).exceptionOrNull() as AppError.Http
 
             assertEquals(status, error.status)
         }
@@ -243,14 +246,14 @@ class AuthNetworkingTest {
             "/api/Auth/session", "/api/%61uth/session", "/api/favorite/../auth/session",
             "/api/%2e%2e/other", "/api/auth%2Fsession", "/api/x%2F..%2Fauth", "/api/x%5Cauth"
         )) {
-            val error = actions.send("DELETE", endpoint, null).exceptionOrNull()
+            val error = send("DELETE", endpoint, null).exceptionOrNull()
             assertTrue(endpoint, error is AppError.InvalidRequest)
         }
         assertEquals(0, backend.requestCount)
 
         for (endpoint in listOf("/api/favorite", "api/favorite", "/api/lists/1?page=2")) {
             backend.enqueue(MockResponse())
-            assertTrue(endpoint, actions.send("POST", endpoint, null).isSuccess)
+            assertTrue(endpoint, send("POST", endpoint, null).isSuccess)
         }
     }
 
@@ -274,13 +277,20 @@ class AuthNetworkingTest {
             MockResponse().setResponseCode(429).addHeader("Retry-After", "10")
                 .setBody("""{"error":{"code":"RATE_LIMITED"}}""")
         )
-        val limited = actions.send("POST", "/api/favorite", null).exceptionOrNull() as AppError.Http
+        val limited = send("POST", "/api/favorite", null).exceptionOrNull() as AppError.Http
         assertEquals("RATE_LIMITED", limited.serverCode)
         assertEquals(10, limited.retryAfterSeconds)
 
         backend.shutdown()
-        val offline = actions.send("POST", "/api/favorite", null).exceptionOrNull()
+        val offline = send("POST", "/api/favorite", null).exceptionOrNull()
         assertNotNull(offline)
         assertTrue(offline.toString(), offline is AppError.NoConnection)
     }
+
+    /** What an `api_call` gets, with a refusal or a failed connection read as the app reads it. */
+    private suspend fun send(method: String, endpoint: String, body: JsonObject?): Result<String> = runCatching {
+        val answer = actions.call(method, endpoint, body)
+        if (answer.status !in 200..299) throw httpError(answer.status, answer.headers, answer.body)
+        answer.body
+    }.recoverCatching { throw it.toAppError() }
 }

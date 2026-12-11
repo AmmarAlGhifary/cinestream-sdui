@@ -24,18 +24,15 @@ The app asks the backend for a screen (home, search, a list, detail, account). T
 builds the screen and returns JSON. The app draws whatever the JSON describes, so most UI changes ship from
 the backend without an app update.
 
-**Screen formats.** The backend serves two formats:
-- **v1**: CineStream's own components, sent to apps that do not ask for v2.
-- **v2**: stock Blueprint 0.7 components, sent only when the app asks with `X-SDUI-Schema: 2` and
-  `X-Blueprint-Version` 0.7.0 or newer. This app asks for it.
-
-Every screen response sends `Vary` on both headers and echoes the format served in `X-SDUI-Schema`.
+**Screen format.** The app draws Blueprint 0.7 stock components, plus its own `share_action`. It asks for
+them with `X-SDUI-Schema: 2` and `X-Blueprint-Version`. App versions before 2.2.0 drew the backend's older
+format (v1), which this version no longer reads.
 
 ## Requirements
 
 - JDK 17 and Android Studio.
 - Android SDK: `compileSdk` 36, `minSdk` 26 (Android 8.0), `targetSdk` 36.
-- Blueprint 0.7.1, and a backend at v1.3.0 or newer.
+- Blueprint 0.7.1, and a backend that serves v2 screens (v1.8.0 or newer).
 
 ## Run locally
 
@@ -50,7 +47,6 @@ backend, seen from the emulator) and `RELEASE_BASE_URL` (production). `-PBASE_UR
 
 Debug builds allow plain HTTP only to `10.0.2.2` and `localhost`; on a physical device, use
 `adb reverse tcp:3000 tcp:3000` with `-PBASE_URL=http://localhost:3000/`. Release builds require `https://`.
-Every build asks for v2 screens; `-PSDUI_V2=false` makes a debug build get v1.
 
 ## Tests
 

@@ -1,7 +1,6 @@
 package com.ammar.network.source
 
 import com.ammar.network.error.AppError
-import com.ammar.network.error.HttpErrorParser
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Call
@@ -15,21 +14,12 @@ import okhttp3.Response
 import java.io.IOException
 import kotlin.coroutines.resumeWithException
 
-internal class ActionDataSourceImpl(
+internal class SduiCallDataSourceImpl(
     client: OkHttpClient,
     private val baseUrl: HttpUrl
-) : ActionDataSource, SduiCallDataSource {
+) : SduiCallDataSource {
 
     private val client = client.withoutRedirects()
-
-    override suspend fun send(method: String, endpoint: String, body: JsonObject?): Result<String> = apiResult {
-        exchange(request(method, endpoint, body)) { response ->
-            if (response.isSuccessful) Result.success(response.body?.string().orEmpty())
-            else Result.failure(
-                HttpErrorParser.parse(response.code, response.headers, response.body).also(::logHttpError)
-            )
-        }
-    }
 
     override suspend fun call(method: String, endpoint: String, body: JsonObject?): ServerAnswer =
         exchange(request(method, endpoint, body)) { response ->

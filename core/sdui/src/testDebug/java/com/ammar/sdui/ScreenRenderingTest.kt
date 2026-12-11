@@ -42,12 +42,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import java.io.IOException
 
-/** A schema 2 screen: Blueprint's stock shapes, a root top_bar, `navigate` and `api_call`. */
+/** A screen as the backend sends it: stock shapes, a root top_bar, `navigate` and `api_call`. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class SchemaTwoRenderingTest {
+class ScreenRenderingTest {
 
     @get:Rule
     val compose = createComposeRule()
@@ -85,8 +86,7 @@ class SchemaTwoRenderingTest {
           {"type":"button","text":"Similar","action":{"type":"navigate","destination":"movie_list_screen",
             "params":{"list_type":"similar","movie_id":"550"}}}]}}"""
 
-    private fun render(json: String = screen) {
-        val blueprint = CineStreamBlueprint.instance
+    private fun render(json: String = screen, blueprint: Blueprint = CineStreamBlueprint.instance) {
         val decoded = blueprint.decodeScreen(json)
         compose.setContent {
             CompositionLocalProvider(LocalSduiBlueprint provides blueprint, LocalSduiHost provides host) {
@@ -249,19 +249,6 @@ class SchemaTwoRenderingTest {
         compose.onNodeWithText("Retry").assertDoesNotExist()
     }
 
-    @Test
-    fun `a schema 1 text keeps its inset, unlike a stock one`() {
-        render(
-            """{"version":2,"body":{"type":"column","children":[
-              {"type":"text","text_content":"old shape"},
-              {"type":"text","text":"new shape"}]}}"""
-        )
-
-        val old = compose.onNodeWithText("old shape").getUnclippedBoundsInRoot()
-        val new = compose.onNodeWithText("new shape").getUnclippedBoundsInRoot()
-        assertEquals(10f, (old.left - new.left).value, 0.5f)
-    }
-
     private fun styleOf(text: String): TextStyle {
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(text, useUnmergedTree = true)
@@ -270,7 +257,7 @@ class SchemaTwoRenderingTest {
     }
 
     @Test
-    fun `typography hints style schema 2 text and button labels`() {
+    fun `typography hints style text and button labels`() {
         val hints = """"modifier":{"font_size":22,"font_weight":700,"text_color":"@secondary"}"""
         render(
             """{"version":2,"body":{"type":"column","children":[
@@ -288,27 +275,38 @@ class SchemaTwoRenderingTest {
     }
 
     @Test
-    fun `a schema 1 text takes no typography hints, as before`() {
+    fun `a tap is dispatched without logging the action`() {
         render(
-            """{"version":1,"body":{"type":"column","children":[
-              {"type":"text","text_content":"plain","modifier":{"font_weight":700,"text_color":"@primary"}}]}}"""
+            """{"version":2,"body":{"type":"icon_button","icon":"search","content_description":"Search",
+                "action":{"type":"navigate","destination":"d","params":{"movie_id":"secret-id"}}}}"""
         )
 
-        val style = styleOf("plain")
-        assertEquals(FontWeight.Normal, style.fontWeight)
-        assertTrue(style.color != Color(0xFFE50914))
+        tap("Search")
+
+        assertEquals("d", (actions.single() as NavigateAction).destination)
+        assertTrue(ShadowLog.getLogs().none { "secret-id" in it.msg })
     }
 
     @Test
-    fun `a schema 1 node keeps its CineStream look beside stock ones`() {
-        render(
-            """{"version":2,"body":{"type":"column","children":[
-              {"type":"text","text_content":"old shape"},
-              {"type":"icon_button","icon_name":"share","action":{"type":"share_action","content":"x"}},
-              {"type":"text"}]}}"""
+    fun `decode problems are logged without server supplied text`() {
+        CineStreamBlueprint.instance.decodeScreen(
+            """{"screen_id":"server-screen-id","body":{"type":"server-made-up-type"}}"""
         )
 
-        compose.onNodeWithText("old shape").assertIsDisplayed()
-        compose.onNodeWithContentDescription("share").assertIsDisplayed()
+        val logged = ShadowLog.getLogsForTag("Blueprint").map { it.msg }
+        assertTrue(logged.any { "UnregisteredType" in it })
+        assertTrue(logged.any { "1 problem(s)" in it && "UnregisteredType=1" in it })
+        assertTrue(logged.none { "server-made-up-type" in it || "server-screen-id" in it })
+    }
+
+    @Test
+    fun `the renderer uses the provided Blueprint`() {
+        val other = Blueprint(
+            sduiRegistry { component("probe", Probe::class, Probe.serializer()) { _, _, _ -> Text("from the provided instance") } }
+        )
+
+        render("""{"body":{"type":"probe"}}""", other)
+
+        compose.onNodeWithText("from the provided instance").assertIsDisplayed()
     }
 }

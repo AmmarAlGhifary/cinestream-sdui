@@ -24,7 +24,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ammaralghifary.blueprint.model.NavigateAction
 import com.ammar.sdui.presentation.SduiScreenRenderer
-import com.ammar.sdui.presentation.content
 import com.ammar.sdui.presentation.error.errorDialogModel
 import com.ammar.designsystems.ErrorDialog
 import com.ammar.designsystems.RetryPlaceholder
@@ -102,9 +101,8 @@ fun SearchScreen(
                     }
                     is SearchUiState.Success -> {
                         SduiScreenRenderer(
-                            component = state.screen.content,
+                            component = state.screen.body,
                             modifier = Modifier.fillMaxSize(),
-                            schemaVersion = state.screen.version,
                             onAction = { action ->
                                 if (action is NavigateAction && action.destination == "movie_detail_screen") {
                                     action.params.get("movie_id")?.let { onNavigateToDetail(it) }
