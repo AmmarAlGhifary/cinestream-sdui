@@ -22,7 +22,6 @@ android {
         minSdk = 26
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
         buildConfigField("String", "BLUEPRINT_VERSION", "\"${libs.versions.blueprint.get()}\"")
     }
 
