@@ -1,0 +1,343 @@
+{
+  "screen_id": "account_screen",
+  "version": 2,
+  "top_bar": {
+    "type": "top_bar",
+    "id": "account_top_bar",
+    "title": {
+      "type": "text",
+      "id": "account_title",
+      "text": "Account",
+      "style": "headline",
+      "modifier": {
+        "font_weight": 700,
+        "text_color": "@on_background"
+      }
+    },
+    "navigation_icon": {
+      "type": "icon_button",
+      "id": "account_back",
+      "icon": "arrow_back",
+      "content_description": "Back",
+      "action": {
+        "type": "navigate",
+        "destination": "back"
+      }
+    },
+    "alignment": "start",
+    "background_color": "@background"
+  },
+  "body": {
+    "type": "column",
+    "id": "account",
+    "children": [
+      {
+        "type": "column",
+        "id": "profile",
+        "children": [
+          {
+            "type": "image",
+            "id": "profile_avatar",
+            "url": "https://image.tmdb.org/t/p/w185/placeholder-avatar.jpg",
+            "content_description": "Jane Placeholder",
+            "scale": "crop",
+            "shape": "circle",
+            "fallback": {
+              "text": "JP",
+              "color": "@primary"
+            },
+            "modifier": {
+              "width": {
+                "type": "exact",
+                "value": 96
+              },
+              "height": {
+                "type": "exact",
+                "value": 96
+              },
+              "alignment": "center"
+            }
+          },
+          {
+            "type": "spacer",
+            "id": "profile_gap",
+            "size": 12
+          },
+          {
+            "type": "text",
+            "id": "profile_username",
+            "text": "Jane Placeholder",
+            "style": "title",
+            "modifier": {
+              "alignment": "center"
+            }
+          }
+        ],
+        "modifier": {
+          "width": {
+            "type": "fill"
+          },
+          "padding": {
+            "all": 16
+          }
+        }
+      },
+      {
+        "type": "row",
+        "id": "favorite_movie_header",
+        "children": [
+          {
+            "type": "text",
+            "id": "favorite_movie_title",
+            "text": "Favorite movies",
+            "style": "title",
+            "modifier": {
+              "font_size": 22,
+              "font_weight": 700,
+              "text_color": "@on_background",
+              "weight": 1,
+              "alignment": "center",
+              "padding": {
+                "top": 5,
+                "start": 3
+              }
+            }
+          }
+        ],
+        "modifier": {
+          "width": {
+            "type": "fill"
+          }
+        }
+      },
+      {
+        "type": "list",
+        "id": "favorite_movie_carousel",
+        "children": [
+          {
+            "type": "card",
+            "id": "favorite_movie_42",
+            "action": {
+              "type": "navigate",
+              "destination": "movie_detail_screen",
+              "params": {
+                "movie_id": "42"
+              }
+            },
+            "children": [
+              {
+                "type": "column",
+                "id": "favorite_movie_42_column",
+                "children": [
+                  {
+                    "type": "image",
+                    "id": "favorite_movie_42_poster",
+                    "url": "https://image.tmdb.org/t/p/w500/placeholder-movie.jpg",
+                    "content_description": "Placeholder Movie",
+                    "scale": "crop",
+                    "modifier": {
+                      "width": {
+                        "type": "fill"
+                      },
+                      "height": {
+                        "type": "exact",
+                        "value": 180
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "id": "favorite_movie_42_title",
+                    "text": "Placeholder Movie",
+                    "style": "body",
+                    "max_lines": 2,
+                    "modifier": {
+                      "font_weight": 600,
+                      "padding": {
+                        "horizontal": 8,
+                        "vertical": 12
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "modifier": {
+              "width": {
+                "type": "exact",
+                "value": 130
+              },
+              "corner_radius": 12,
+              "background_color": "@surface_variant"
+            }
+          },
+          {
+            "type": "card",
+            "id": "favorite_movie_7",
+            "action": {
+              "type": "navigate",
+              "destination": "movie_detail_screen",
+              "params": {
+                "movie_id": "7"
+              }
+            },
+            "children": [
+              {
+                "type": "column",
+                "id": "favorite_movie_7_column",
+                "children": [
+                  {
+                    "type": "image",
+                    "id": "favorite_movie_7_poster",
+                    "url": null,
+                    "content_description": "No Poster Movie",
+                    "scale": "crop",
+                    "modifier": {
+                      "width": {
+                        "type": "fill"
+                      },
+                      "height": {
+                        "type": "exact",
+                        "value": 180
+                      }
+                    },
+                    "fallback": {
+                      "text": "NP",
+                      "color": "@surface_container_high"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "id": "favorite_movie_7_title",
+                    "text": "No Poster Movie",
+                    "style": "body",
+                    "max_lines": 2,
+                    "modifier": {
+                      "font_weight": 600,
+                      "padding": {
+                        "horizontal": 8,
+                        "vertical": 12
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "modifier": {
+              "width": {
+                "type": "exact",
+                "value": 130
+              },
+              "corner_radius": 12,
+              "background_color": "@surface_variant"
+            }
+          }
+        ],
+        "orientation": "horizontal",
+        "spacing": 16,
+        "content_padding": {
+          "start": 12,
+          "end": 12
+        }
+      },
+      {
+        "type": "row",
+        "id": "favorite_tv_header",
+        "children": [
+          {
+            "type": "text",
+            "id": "favorite_tv_title",
+            "text": "Favorite TV shows",
+            "style": "title",
+            "modifier": {
+              "font_size": 22,
+              "font_weight": 700,
+              "text_color": "@on_background",
+              "weight": 1,
+              "alignment": "center",
+              "padding": {
+                "top": 5,
+                "start": 3
+              }
+            }
+          }
+        ],
+        "modifier": {
+          "width": {
+            "type": "fill"
+          }
+        }
+      },
+      {
+        "type": "list",
+        "id": "favorite_tv_carousel",
+        "children": [
+          {
+            "type": "card",
+            "id": "favorite_tv_tv_1399",
+            "action": {
+              "type": "navigate",
+              "destination": "movie_detail_screen",
+              "params": {
+                "movie_id": "tv_1399"
+              }
+            },
+            "children": [
+              {
+                "type": "column",
+                "id": "favorite_tv_tv_1399_column",
+                "children": [
+                  {
+                    "type": "image",
+                    "id": "favorite_tv_tv_1399_poster",
+                    "url": "https://image.tmdb.org/t/p/w500/placeholder-show.jpg",
+                    "content_description": "Placeholder Show",
+                    "scale": "crop",
+                    "modifier": {
+                      "width": {
+                        "type": "fill"
+                      },
+                      "height": {
+                        "type": "exact",
+                        "value": 180
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "id": "favorite_tv_tv_1399_title",
+                    "text": "Placeholder Show",
+                    "style": "body",
+                    "max_lines": 2,
+                    "modifier": {
+                      "font_weight": 600,
+                      "padding": {
+                        "horizontal": 8,
+                        "vertical": 12
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "modifier": {
+              "width": {
+                "type": "exact",
+                "value": 130
+              },
+              "corner_radius": 12,
+              "background_color": "@surface_variant"
+            }
+          }
+        ],
+        "orientation": "horizontal",
+        "spacing": 16,
+        "content_padding": {
+          "start": 12,
+          "end": 12
+        }
+      }
+    ],
+    "scrollable": true
+  }
+}

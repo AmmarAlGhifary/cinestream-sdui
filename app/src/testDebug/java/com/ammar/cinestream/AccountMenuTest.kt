@@ -38,9 +38,9 @@ class AccountMenuTest {
 
     private val repository = FakeRepository(
         screen(
-            """{"type":"column","children":[{"type":"text","text_content":"home content"}]}""",
-            toolbar = """{"type":"app_bar","title":{"type":"toolbar_title","text_content":"CineStream"},
-                "actions":[{"type":"icon_button","icon_name":"search"}]}"""
+            """{"type":"column","children":[{"type":"text","text":"home content"}]}""",
+            topBar = """{"type":"top_bar","title":{"type":"text","text":"CineStream"},
+                "actions":[{"type":"icon_button","icon":"search","content_description":"search"}]}"""
         )
     )
     private val sessions = FakeSessions()

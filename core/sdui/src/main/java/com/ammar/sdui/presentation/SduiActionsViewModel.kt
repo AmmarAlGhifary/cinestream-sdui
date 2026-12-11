@@ -65,7 +65,7 @@ internal class SduiActionsViewModel : ViewModel() {
             onPatchRejected = { _, reason -> Log.w(TAG, "Patch rejected: $reason") },
             onHandlerError = { event, e ->
                 Log.w(TAG, "api_call failed: ${e.javaClass.simpleName}")
-                // No answer is a failure the user has to hear about, as it is for an api_action.
+                // No answer is a failure the user has to hear about.
                 if (e is IOException || e is AppError) failure = ApiFailure(e.toAppError(), event)
             }
         )

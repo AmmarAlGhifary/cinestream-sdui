@@ -50,8 +50,8 @@ android {
         applicationId = "com.ammar.cinestream"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.1.0"
+        versionCode = 7
+        versionName = "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -68,6 +68,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the release app, whose signature a debug build cannot replace.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")

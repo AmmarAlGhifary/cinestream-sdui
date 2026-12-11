@@ -4,6 +4,13 @@ import android.app.Application
 import android.provider.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -35,12 +42,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import java.io.IOException
 
-/** A schema 2 screen: Blueprint's stock shapes, a root top_bar, `navigate` and `api_call`. */
+/** A screen as the backend sends it: stock shapes, a root top_bar, `navigate` and `api_call`. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class SchemaTwoRenderingTest {
+class ScreenRenderingTest {
 
     @get:Rule
     val compose = createComposeRule()
@@ -78,8 +86,7 @@ class SchemaTwoRenderingTest {
           {"type":"button","text":"Similar","action":{"type":"navigate","destination":"movie_list_screen",
             "params":{"list_type":"similar","movie_id":"550"}}}]}}"""
 
-    private fun render(json: String = screen) {
-        val blueprint = CineStreamBlueprint.instance
+    private fun render(json: String = screen, blueprint: Blueprint = CineStreamBlueprint.instance) {
         val decoded = blueprint.decodeScreen(json)
         compose.setContent {
             CompositionLocalProvider(LocalSduiBlueprint provides blueprint, LocalSduiHost provides host) {
@@ -242,29 +249,64 @@ class SchemaTwoRenderingTest {
         compose.onNodeWithText("Retry").assertDoesNotExist()
     }
 
-    @Test
-    fun `a schema 1 text keeps its inset, unlike a stock one`() {
-        render(
-            """{"version":2,"body":{"type":"column","children":[
-              {"type":"text","text_content":"old shape"},
-              {"type":"text","text":"new shape"}]}}"""
-        )
-
-        val old = compose.onNodeWithText("old shape").getUnclippedBoundsInRoot()
-        val new = compose.onNodeWithText("new shape").getUnclippedBoundsInRoot()
-        assertEquals(10f, (old.left - new.left).value, 0.5f)
+    private fun styleOf(text: String): TextStyle {
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single().layoutInput.style
     }
 
     @Test
-    fun `a schema 1 node keeps its CineStream look beside stock ones`() {
+    fun `typography hints style text and button labels`() {
+        val hints = """"modifier":{"font_size":22,"font_weight":700,"text_color":"@secondary"}"""
         render(
             """{"version":2,"body":{"type":"column","children":[
-              {"type":"text","text_content":"old shape"},
-              {"type":"icon_button","icon_name":"share","action":{"type":"share_action","content":"x"}},
-              {"type":"text"}]}}"""
+              {"type":"text","text":"Title","style":"title",$hints},
+              {"type":"button","variant":"text","text":"See All",$hints},
+              {"type":"button","text":"View Details",$hints}]}}"""
         )
 
-        compose.onNodeWithText("old shape").assertIsDisplayed()
-        compose.onNodeWithContentDescription("share").assertIsDisplayed()
+        for (text in listOf("Title", "See All", "View Details")) {
+            val style = styleOf(text)
+            assertEquals(text, FontWeight.Bold, style.fontWeight)
+            assertEquals(text, 22.sp, style.fontSize)
+            assertEquals(text, Color(0xB3FFFFFF), style.color)
+        }
+    }
+
+    @Test
+    fun `a tap is dispatched without logging the action`() {
+        render(
+            """{"version":2,"body":{"type":"icon_button","icon":"search","content_description":"Search",
+                "action":{"type":"navigate","destination":"d","params":{"movie_id":"secret-id"}}}}"""
+        )
+
+        tap("Search")
+
+        assertEquals("d", (actions.single() as NavigateAction).destination)
+        assertTrue(ShadowLog.getLogs().none { "secret-id" in it.msg })
+    }
+
+    @Test
+    fun `decode problems are logged without server supplied text`() {
+        CineStreamBlueprint.instance.decodeScreen(
+            """{"screen_id":"server-screen-id","body":{"type":"server-made-up-type"}}"""
+        )
+
+        val logged = ShadowLog.getLogsForTag("Blueprint").map { it.msg }
+        assertTrue(logged.any { "UnregisteredType" in it })
+        assertTrue(logged.any { "1 problem(s)" in it && "UnregisteredType=1" in it })
+        assertTrue(logged.none { "server-made-up-type" in it || "server-screen-id" in it })
+    }
+
+    @Test
+    fun `the renderer uses the provided Blueprint`() {
+        val other = Blueprint(
+            sduiRegistry { component("probe", Probe::class, Probe.serializer()) { _, _, _ -> Text("from the provided instance") } }
+        )
+
+        render("""{"body":{"type":"probe"}}""", other)
+
+        compose.onNodeWithText("from the provided instance").assertIsDisplayed()
     }
 }

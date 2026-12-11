@@ -22,7 +22,6 @@ android {
         minSdk = 26
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
         buildConfigField("String", "BLUEPRINT_VERSION", "\"${libs.versions.blueprint.get()}\"")
     }
 
@@ -33,13 +32,10 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
-            // Off unless asked for with -PSDUI_V2=true.
-            buildConfigField("boolean", "SDUI_V2", "${findProperty("SDUI_V2") == "true"}")
         }
         release {
             isMinifyEnabled = false
             buildConfigField("String", "BASE_URL", "\"$releaseBaseUrl\"")
-            buildConfigField("boolean", "SDUI_V2", "false")
         }
     }
     testOptions {

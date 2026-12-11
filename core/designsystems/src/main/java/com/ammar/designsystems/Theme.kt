@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 
 private val CinestreamColorScheme = darkColorScheme(
     primary = CinestreamPrimary,
+    onPrimary = CinestreamTextWhite,
     background = CinestreamDarkBackground,
     surface = CinestreamSurface,
     onBackground = CinestreamTextWhite,
